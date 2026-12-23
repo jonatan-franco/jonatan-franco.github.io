@@ -1,4 +1,8 @@
 /* Transição e Estado da Sidebar Expandível */
+html.hq-no-sidebar-transition #desktop-sidebar,
+html.hq-no-sidebar-transition #desktop-sidebar * {
+    transition: none !important;
+}
 #desktop-sidebar {
     overflow-x: hidden;
 }
@@ -6,27 +10,34 @@
     width: 15.5rem; /* 248px */
     min-width: 15.5rem;
 }
+html.hq-sidebar-init-collapsed #desktop-sidebar,
 #desktop-sidebar.sidebar-collapsed {
     width: 4.5rem; /* 72px */
     min-width: 4.5rem;
 }
+html.hq-sidebar-init-collapsed #desktop-sidebar .sidebar-label,
 #desktop-sidebar.sidebar-collapsed .sidebar-label {
     display: none !important;
 }
+html.hq-sidebar-init-collapsed #desktop-sidebar > div,
 #desktop-sidebar.sidebar-collapsed > div {
     padding-left: 0.625rem;
     padding-right: 0.625rem;
 }
+html.hq-sidebar-init-collapsed #desktop-sidebar #sidebar-header-row,
 #desktop-sidebar.sidebar-collapsed #sidebar-header-row {
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
 }
+html.hq-sidebar-init-collapsed #desktop-sidebar #sidebar-profile-trigger,
 #desktop-sidebar.sidebar-collapsed #sidebar-profile-trigger {
     gap: 0;
     justify-content: center;
 }
+html.hq-sidebar-init-collapsed #desktop-sidebar .nav-item,
+html.hq-sidebar-init-collapsed #desktop-sidebar .sidebar-footer-btn,
 #desktop-sidebar.sidebar-collapsed .nav-item,
 #desktop-sidebar.sidebar-collapsed .sidebar-footer-btn {
     justify-content: center;

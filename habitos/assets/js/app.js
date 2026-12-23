@@ -11,6 +11,7 @@ function applyDesktopSidebarState() {
     const sb = document.getElementById('desktop-sidebar');
     const toggleBtn = document.getElementById('sidebar-toggle-btn');
     if (!sb) return;
+    document.documentElement.classList.toggle('hq-sidebar-init-collapsed', isSidebarCollapsed);
     sb.classList.toggle('sidebar-expanded', !isSidebarCollapsed);
     sb.classList.toggle('sidebar-collapsed', isSidebarCollapsed);
     if (toggleBtn) {
@@ -1306,6 +1307,11 @@ function renderAll(activeRoute) {
 window.addEventListener('DOMContentLoaded', () => {
     isSidebarCollapsed = (typeof SafeStorage !== 'undefined' && SafeStorage.getItem('hq_sidebar_collapsed_v1') === '1');
     applyDesktopSidebarState();
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            document.documentElement.classList.remove('hq-no-sidebar-transition');
+        });
+    });
     if (typeof window.loadProfile === 'function') window.loadProfile();
     loadData();
     if (typeof ensureWorkoutPlanHabits === 'function') ensureWorkoutPlanHabits();
