@@ -776,7 +776,7 @@ function calcConsecutiveFullDaysStreak() {
 function resolveLogGroupPlanId(item) {
     if (!item) return 'upper_a';
     if (isMathItemCardio(item)) return 'cardio_z2';
-    const validPlans = ['upper_a', 'lower_a', 'upper_b', 'lower_b'];
+    const validPlans = ['upper_a', 'lower_a', 'upper_b', 'lower_b', 'fullbody_a', 'fullbody_b', 'fullbody_c'];
     if (item.planId && validPlans.includes(item.planId)) return item.planId;
     if (item.habitId) {
         const stripped = String(item.habitId).replace(/^h_/, '');
@@ -818,11 +818,14 @@ function calcLoadEvolution30d() {
     } catch (e) { logs = {}; }
 
     const groups = {
-        total_all: { id: 'total_all', label: 'Volume Total (Geral)', color: '#18181b', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) },
-        upper_a:   { id: 'upper_a',   label: 'Upper A',              color: '#e11d48', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) },
-        lower_a:   { id: 'lower_a',   label: 'Lower A',              color: '#1d4ed8', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) },
-        upper_b:   { id: 'upper_b',   label: 'Upper B',              color: '#f97316', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) },
-        lower_b:   { id: 'lower_b',   label: 'Lower B',              color: '#15803d', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) }
+        total_all:  { id: 'total_all',  label: 'Volume Total (Geral)', color: '#18181b', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) },
+        upper_a:    { id: 'upper_a',    label: 'Upper A',              color: '#e11d48', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) },
+        lower_a:    { id: 'lower_a',    label: 'Lower A',              color: '#1d4ed8', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) },
+        upper_b:    { id: 'upper_b',    label: 'Upper B',              color: '#f97316', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) },
+        lower_b:    { id: 'lower_b',    label: 'Lower B',              color: '#15803d', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) },
+        fullbody_a: { id: 'fullbody_a', label: 'Full Body A',          color: '#7c3aed', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) },
+        fullbody_b: { id: 'fullbody_b', label: 'Full Body B',          color: '#0891b2', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) },
+        fullbody_c: { id: 'fullbody_c', label: 'Full Body C',          color: '#ca8a04', volumeSeries: Array(30).fill(null), weightSeries: Array(30).fill(null) }
     };
 
     const exercisesMap = new Map();
@@ -1331,6 +1334,7 @@ function calcSleepLoadCorrelationByScope(scope, target) {
             if (sc === 'type' && tgt) {
                 if (tgt === 'upper') matches = isUpper;
                 else if (tgt === 'lower') matches = isLower;
+                else if (tgt === 'fullbody') matches = (planId === 'fullbody_a' || planId === 'fullbody_b' || planId === 'fullbody_c');
                 else matches = (planId === tgt);
             } else if (sc === 'muscle' && tgt) {
                 matches = (muscleCat === tgt);
@@ -1432,5 +1436,273 @@ function calcSleepLoadCorrelationByScope(scope, target) {
         regIntercept,
         availableExercises: Array.from(availableExercisesSet).sort((a, b) => a.localeCompare(b, 'pt-BR')),
         availableMuscles: Array.from(availableMusclesSet)
+    };
+}
+
+
+/* ------------------------------------------------------------------
+ * Relatório Automático dos Últimos 30 Dias (Aba Métricas)
+ * Consolida frequência, volume total, séries, progressão de carga no mês,
+ * equilíbrio muscular, cardio e sono em indicadores + insights automáticos.
+ * ------------------------------------------------------------------ */
+function calcMonthlyAutoReport30d(analyticsData) {
+    const data = analyticsData || (typeof calcAdvancedAnalytics === 'function' ? calcAdvancedAnalytics() : null);
+
+    let logs = {};
+    try {
+        const raw = typeof SafeStorage !== 'undefined' ? SafeStorage.getItem('hq_atv_logs_v1') : null;
+        if (raw) logs = JSON.parse(raw) || {};
+        else if (typeof atvLogs !== 'undefined') logs = atvLogs || {};
+    } catch (e) { logs = {}; }
+
+    const today = new Date();
+    const start30 = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12, 0, 0);
+    start30.setDate(start30.getDate() - 29);
+
+    const pad = n => String(n).padStart(2, '0');
+    const toIso = dt => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+    const toBr = dt => `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}`;
+
+    const cutoffIso = toIso(start30);
+    const todayIso = toIso(today);
+    const periodLabel = `${toBr(start30)} – ${toBr(today)}`;
+
+    const strengthDaysSet = new Set();
+    const cardioDaysSet = new Set();
+    const anyAtvDaysSet = new Set();
+    const distinctExercisesSet = new Set();
+
+    let totalVolume30d = 0;
+    let totalSets30d = 0;
+    let totalCardioSessions30d = 0;
+    let totalCardioMin30d = 0;
+    let totalCardioKm30d = 0;
+
+    const exMonthMap = new Map(); // { name -> { firstW, lastW, maxW, sessions, firstDate, lastDate } }
+    const planDaySets = {};       // { planId -> Set(dateIso) }
+
+    Object.keys(logs).sort().forEach(dateIso => {
+        if (dateIso < cutoffIso || dateIso > todayIso) return;
+        const list = logs[dateIso];
+        if (!Array.isArray(list) || list.length === 0) return;
+
+        list.forEach(item => {
+            if (!item || !item.exerciseName) return;
+            const exName = String(item.exerciseName).trim();
+            const isCardio = isMathItemCardio(item);
+            anyAtvDaysSet.add(dateIso);
+
+            if (isCardio) {
+                cardioDaysSet.add(dateIso);
+                totalCardioSessions30d += 1;
+                if (typeof calcCardioEntryVolumeKm === 'function') {
+                    const cVol = calcCardioEntryVolumeKm(item);
+                    totalCardioKm30d += (cVol.avgKm || 0);
+                }
+                if (typeof parseCardioDurationInterval === 'function') {
+                    const dObj = parseCardioDurationInterval(item.timerDuration || item.reps, item.durationMin || 20);
+                    totalCardioMin30d += (dObj.avgMin || 0);
+                } else {
+                    totalCardioMin30d += (parseFloat(item.durationMin) || 20);
+                }
+                return;
+            }
+
+            strengthDaysSet.add(dateIso);
+            distinctExercisesSet.add(exName);
+
+            const planId = resolveLogGroupPlanId(item);
+            if (!planDaySets[planId]) planDaySets[planId] = new Set();
+            planDaySets[planId].add(dateIso);
+
+            const meta = findExerciseMeta(exName, item.habitId);
+            const sets = parseInt(item.sets, 10) || (meta && meta.sets ? parseInt(meta.sets, 10) : 3) || 3;
+            const vol = calcLogEntryVolume(item);
+            const w = parseFloat(item.weight) || 0;
+
+            totalSets30d += sets;
+            totalVolume30d += vol;
+
+            if (w > 0) {
+                if (!exMonthMap.has(exName)) {
+                    exMonthMap.set(exName, {
+                        name: exName,
+                        firstW: w,
+                        lastW: w,
+                        maxW: w,
+                        sessions: 1,
+                        firstDate: dateIso,
+                        lastDate: dateIso
+                    });
+                } else {
+                    const r = exMonthMap.get(exName);
+                    r.lastW = w;
+                    r.lastDate = dateIso;
+                    r.sessions += 1;
+                    if (w > r.maxW) r.maxW = w;
+                }
+            }
+        });
+    });
+
+    // Maior evolução percentual dentro dos últimos 30 dias (entre exercícios com >= 2 sessões no mês)
+    let bestMonthlyGain = null;
+    exMonthMap.forEach(r => {
+        if (r.sessions >= 2 && r.firstW > 0) {
+            const pct = ((r.lastW - r.firstW) / r.firstW) * 100;
+            const diffKg = r.lastW - r.firstW;
+            if (pct > 0 && (!bestMonthlyGain || pct > bestMonthlyGain.pct)) {
+                bestMonthlyGain = { ...r, pct, diffKg };
+            }
+        }
+    });
+
+    // Sono dos últimos 30 dias
+    let sleepNights30d = 0;
+    let totalSleptH30d = 0;
+    let totalEff30d = 0;
+    if (typeof sleepJournal === 'object' && sleepJournal !== null) {
+        Object.keys(sleepJournal).sort().forEach(dateIso => {
+            if (dateIso < cutoffIso || dateIso > todayIso) return;
+            const e = sleepJournal[dateIso];
+            if (!e || !e.bed || e.bed === '—') return;
+            const parsed = calcSleepJournalEntry(e);
+            if (parsed.sleptH > 0) {
+                sleepNights30d += 1;
+                totalSleptH30d += parsed.sleptH;
+                totalEff30d += parsed.eff;
+            }
+        });
+    }
+    const avgSleptH30d = sleepNights30d > 0 ? totalSleptH30d / sleepNights30d : 0;
+    const avgSleepEff30d = sleepNights30d > 0 ? totalEff30d / sleepNights30d : 0;
+
+    // Equilíbrio muscular (30d) vindo do analyticsData
+    const muscleArr = (data && Array.isArray(data.muscleBalance))
+        ? data.muscleBalance.filter(mb => mb.muscle !== 'Cardio')
+        : [];
+    const topMuscle = muscleArr.length > 0 ? muscleArr[0] : null;
+    const leastMuscle = muscleArr.length > 1 ? muscleArr[muscleArr.length - 1] : null;
+    const top1RM = (data && Array.isArray(data.exercisePRs) && data.exercisePRs.length > 0)
+        ? data.exercisePRs[0]
+        : null;
+
+    const trainingDays30d = anyAtvDaysSet.size;
+    const strengthDays30d = strengthDaysSet.size;
+    const avgDaysPerWeek = parseFloat(((trainingDays30d / 30) * 7).toFixed(1));
+    const avgVolumePerSession = strengthDays30d > 0 ? totalVolume30d / strengthDays30d : 0;
+
+    const planNamesMap = {
+        upper_a: 'Upper A',
+        lower_a: 'Lower A',
+        upper_b: 'Upper B',
+        lower_b: 'Lower B',
+        fullbody_a: 'Full Body A',
+        fullbody_b: 'Full Body B',
+        fullbody_c: 'Full Body C'
+    };
+    const splitSummaryParts = Object.keys(planDaySets)
+        .filter(pid => planDaySets[pid].size > 0)
+        .map(pid => `${planNamesMap[pid] || pid}: ${planDaySets[pid].size}x`);
+
+    const insights = [];
+    if (trainingDays30d > 0) {
+        insights.push({
+            icon: '🏋️',
+            tone: 'rose',
+            title: 'Consistência & Volume de Treino',
+            text: `Você treinou <strong>${trainingDays30d} ${trainingDays30d === 1 ? 'dia' : 'dias'}</strong> no último mês (~<strong>${avgDaysPerWeek.toFixed(1).replace('.', ',')} d/sem</strong>), somando <strong>${totalSets30d} séries</strong> e <strong>${totalVolume30d.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kg</strong> de volume total${strengthDays30d > 0 ? ` (média de ${avgVolumePerSession.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kg/sessão)` : ''}.${splitSummaryParts.length > 0 ? ` Distribuição: ${splitSummaryParts.join(' • ')}.` : ''}`
+        });
+    } else {
+        insights.push({
+            icon: '🏋️',
+            tone: 'zinc',
+            title: 'Treinos nos Últimos 30 Dias',
+            text: 'Ainda não há treinos registrados nos últimos 30 dias. Registre seus exercícios na aba <strong>Atividade Física</strong> para gerar a análise mensal.'
+        });
+    }
+
+    if (bestMonthlyGain) {
+        insights.push({
+            icon: '📈',
+            tone: 'emerald',
+            title: 'Maior Evolução de Carga no Mês',
+            text: `<strong>${bestMonthlyGain.name}</strong> liderou o progresso mensal com <strong>+${bestMonthlyGain.pct.toFixed(1)}%</strong> (${bestMonthlyGain.firstW.toFixed(2).replace('.', ',')} kg → ${bestMonthlyGain.lastW.toFixed(2).replace('.', ',')} kg em ${bestMonthlyGain.sessions} sessões).`
+        });
+    } else if (top1RM && top1RM.best1RM > 0) {
+        insights.push({
+            icon: '🏆',
+            tone: 'amber',
+            title: 'Destaque de Força (1RM Estimado)',
+            text: `Seu maior 1RM estimado é em <strong>${top1RM.name}</strong> com <strong>${top1RM.best1RM.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg</strong> (carga máxima registrada: ${top1RM.maxWeight.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg).`
+        });
+    }
+
+    if (topMuscle) {
+        insights.push({
+            icon: '💪',
+            tone: 'indigo',
+            title: 'Equilíbrio Muscular (30d)',
+            text: `Grupo mais estimulado: <strong>${topMuscle.muscle}</strong> (${topMuscle.sets} séries • ${topMuscle.volume.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kg).${leastMuscle ? ` Menor volume entre os treinados: <strong>${leastMuscle.muscle}</strong> (${leastMuscle.sets} séries) — fique atento para manter o equilíbrio.` : ''}`
+        });
+    }
+
+    if (totalCardioSessions30d > 0) {
+        insights.push({
+            icon: '🏃',
+            tone: 'emerald',
+            title: 'Condicionamento Aeróbico',
+            text: `Foram <strong>${totalCardioSessions30d} ${totalCardioSessions30d === 1 ? 'sessão' : 'sessões'}</strong> de cardio no mês, totalizando <strong>${Math.round(totalCardioMin30d)} min</strong>${totalCardioKm30d > 0 ? ` e aproximadamente <strong>${totalCardioKm30d.toFixed(2).replace('.', ',')} km</strong>` : ''}.`
+        });
+    }
+
+    if (sleepNights30d > 0) {
+        const sleepDurStr = typeof formatSleepDuration === 'function' ? formatSleepDuration(avgSleptH30d) : `${avgSleptH30d.toFixed(1)}h`;
+        let corrSnippet = '';
+        if (data && data.pearsonR !== null) {
+            const rFmt = (data.pearsonR >= 0 ? '+' : '') + data.pearsonR.toFixed(2);
+            corrSnippet = ` Correlação Sono × Carga: <strong>r = ${rFmt}</strong>.`;
+        }
+        insights.push({
+            icon: '🌙',
+            tone: 'purple',
+            title: 'Recuperação & Sono (30d)',
+            text: `Média de <strong>${sleepDurStr}</strong> dormidas em ${sleepNights30d} ${sleepNights30d === 1 ? 'noite registrada' : 'noites registradas'} (eficiência média de <strong>${Math.round(avgSleepEff30d)}%</strong>${data && data.bedtimeSdMinutes !== null ? `, regularidade de dormir ±${data.bedtimeSdMinutes} min` : ''}).${corrSnippet}`
+        });
+    }
+
+    // Versão texto puro para o botão "Copiar Relatório"
+    const stripHtml = s => String(s || '').replace(/<[^>]+>/g, '');
+    const plainLines = [
+        `📊 RELATÓRIO MENSAL HAQT (${periodLabel})`,
+        `• Dias treinados: ${trainingDays30d} (~${avgDaysPerWeek.toFixed(1).replace('.', ',')} d/sem)`,
+        `• Volume total (30d): ${totalVolume30d.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kg | Séries: ${totalSets30d}`,
+        ...(totalCardioSessions30d > 0 ? [`• Cardio (30d): ${totalCardioSessions30d} sessões | ${Math.round(totalCardioMin30d)} min | ${totalCardioKm30d.toFixed(2).replace('.', ',')} km`] : []),
+        ...(sleepNights30d > 0 ? [`• Sono médio (30d): ${typeof formatSleepDuration === 'function' ? formatSleepDuration(avgSleptH30d) : avgSleptH30d.toFixed(1) + 'h'} (${Math.round(avgSleepEff30d)}% efic.)`] : []),
+        '',
+        'Destaques:',
+        ...insights.map(ins => `- ${ins.title}: ${stripHtml(ins.text)}`)
+    ];
+
+    return {
+        periodLabel,
+        trainingDays30d,
+        strengthDays30d,
+        avgDaysPerWeek,
+        totalVolume30d,
+        totalSets30d,
+        distinctExercises30d: distinctExercisesSet.size,
+        totalCardioSessions30d,
+        totalCardioMin30d: Math.round(totalCardioMin30d),
+        totalCardioKm30d: parseFloat(totalCardioKm30d.toFixed(2)),
+        sleepNights30d,
+        avgSleptH30d,
+        avgSleepEff30d: Math.round(avgSleepEff30d),
+        bestMonthlyGain,
+        topMuscle,
+        leastMuscle,
+        top1RM,
+        insights,
+        copyText: plainLines.join('\n')
     };
 }

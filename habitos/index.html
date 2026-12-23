@@ -583,6 +583,56 @@
                 </div>
             </div>
 
+            <!-- Relatório Automático do Último Mês (30 dias) -->
+            <div id="metrics-auto-report-card" class="bg-white border border-zinc-200 rounded-3xl p-6 shadow-sm space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[11px] font-mono uppercase font-bold text-rose-600">RELATÓRIO AUTOMÁTICO • ÚLTIMOS 30 DIAS</span>
+                            <span id="metrics-report-period-badge" class="px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-mono font-semibold">—</span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-bold text-zinc-900 mt-1">Resumo Executivo do Último Mês de Treino</h3>
+                        <p class="text-xs text-zinc-500 mt-0.5">Síntese automática dos seus principais resultados de força, volume, cardio e sono no ciclo recente.</p>
+                    </div>
+                    <button type="button" id="btn-copy-monthly-report" onclick="copyMetricsAutoReport()" class="px-4 py-2 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition self-start sm:self-auto shrink-0">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Copiar Resumo</span>
+                    </button>
+                </div>
+
+                <!-- Mini-KPIs do Mês -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="metrics-report-stats-grid">
+                    <div class="bg-zinc-50 border border-zinc-200/80 rounded-2xl p-3.5">
+                        <span class="text-[10px] font-mono uppercase text-zinc-500 font-bold block">Dias Treinados</span>
+                        <p id="metrics-rep-days" class="text-lg font-extrabold font-mono text-zinc-900 mt-1">0d</p>
+                        <span id="metrics-rep-freq" class="text-[11px] text-zinc-500 block">0,0 d/sem</span>
+                    </div>
+                    <div class="bg-zinc-50 border border-zinc-200/80 rounded-2xl p-3.5">
+                        <span class="text-[10px] font-mono uppercase text-zinc-500 font-bold block">Volume Total (30d)</span>
+                        <p id="metrics-rep-volume" class="text-lg font-extrabold font-mono text-rose-600 mt-1">0 kg</p>
+                        <span id="metrics-rep-exercises" class="text-[11px] text-zinc-500 block">0 exercícios</span>
+                    </div>
+                    <div class="bg-zinc-50 border border-zinc-200/80 rounded-2xl p-3.5">
+                        <span class="text-[10px] font-mono uppercase text-zinc-500 font-bold block">Séries Concluídas</span>
+                        <p id="metrics-rep-sets" class="text-lg font-extrabold font-mono text-zinc-900 mt-1">0</p>
+                        <span class="text-[11px] text-zinc-500 block">Força (30d)</span>
+                    </div>
+                    <div class="bg-zinc-50 border border-zinc-200/80 rounded-2xl p-3.5">
+                        <span class="text-[10px] font-mono uppercase text-zinc-500 font-bold block">Aeróbico (30d)</span>
+                        <p id="metrics-rep-cardio" class="text-lg font-extrabold font-mono text-emerald-700 mt-1">0 min</p>
+                        <span id="metrics-rep-cardio-sub" class="text-[11px] text-zinc-500 block">0 sessões</span>
+                    </div>
+                    <div class="bg-zinc-50 border border-zinc-200/80 rounded-2xl p-3.5 col-span-2 sm:col-span-1">
+                        <span class="text-[10px] font-mono uppercase text-zinc-500 font-bold block">Sono Médio (30d)</span>
+                        <p id="metrics-rep-sleep" class="text-lg font-extrabold font-mono text-indigo-700 mt-1">N/A</p>
+                        <span id="metrics-rep-sleep-sub" class="text-[11px] text-zinc-500 block">Sem registros</span>
+                    </div>
+                </div>
+
+                <!-- Destaques Narrativos Automáticos -->
+                <div id="metrics-auto-report-insights" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+
             <!-- Linha 1 de Gráficos: Equilíbrio Muscular (30d) + Correlação Sono x Performance -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- 1. Equilíbrio Muscular -->

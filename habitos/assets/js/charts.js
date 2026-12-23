@@ -116,10 +116,14 @@ function renderMetricsView() {
                 options = [
                     { value: 'upper', label: 'Upper (Superior — Upper A + B)' },
                     { value: 'lower', label: 'Lower (Inferior — Lower A + B)' },
+                    { value: 'fullbody', label: 'Full Body (A + B + C)' },
                     { value: 'upper_a', label: 'Treino Upper A' },
                     { value: 'lower_a', label: 'Treino Lower A' },
                     { value: 'upper_b', label: 'Treino Upper B' },
-                    { value: 'lower_b', label: 'Treino Lower B' }
+                    { value: 'lower_b', label: 'Treino Lower B' },
+                    { value: 'fullbody_a', label: 'Treino Full Body A' },
+                    { value: 'fullbody_b', label: 'Treino Full Body B' },
+                    { value: 'fullbody_c', label: 'Treino Full Body C' }
                 ];
             } else if (metricsCorrScope === 'muscle') {
                 const muscles = baseCorrMeta.availableMuscles && baseCorrMeta.availableMuscles.length > 0
@@ -158,7 +162,7 @@ function renderMetricsView() {
 
     const scopeLabelMap = {
         all: 'Geral',
-        type: metricsCorrTarget === 'upper' ? 'Upper (A+B)' : metricsCorrTarget === 'lower' ? 'Lower (A+B)' : (metricsCorrTarget || 'Tipo').toUpperCase().replace('_', ' '),
+        type: metricsCorrTarget === 'upper' ? 'Upper (A+B)' : metricsCorrTarget === 'lower' ? 'Lower (A+B)' : metricsCorrTarget === 'fullbody' ? 'Full Body (A+B+C)' : (metricsCorrTarget || 'Tipo').toUpperCase().replace('_', ' '),
         muscle: metricsCorrTarget || 'Grupo Muscular',
         exercise: metricsCorrTarget || 'Exercício'
     };
@@ -199,6 +203,70 @@ function renderMetricsView() {
             kpiCircSub.textContent = data.circadianSeries.length === 1
                 ? 'Mínimo de 2 noites no Diário para calcular ±DP'
                 : 'Registre horários no Diário do Sono';
+        }
+    }
+
+    // 1.5 Relatório Automático do Último Mês (30 dias)
+    if (typeof calcMonthlyAutoReport30d === 'function') {
+        const rep = calcMonthlyAutoReport30d(data);
+        window.__lastMonthlyAutoReportText = rep.copyText || '';
+
+        const periodBadge = document.getElementById('metrics-report-period-badge');
+        const repDays = document.getElementById('metrics-rep-days');
+        const repFreq = document.getElementById('metrics-rep-freq');
+        const repVol = document.getElementById('metrics-rep-volume');
+        const repEx = document.getElementById('metrics-rep-exercises');
+        const repSets = document.getElementById('metrics-rep-sets');
+        const repCardio = document.getElementById('metrics-rep-cardio');
+        const repCardioSub = document.getElementById('metrics-rep-cardio-sub');
+        const repSleep = document.getElementById('metrics-rep-sleep');
+        const repSleepSub = document.getElementById('metrics-rep-sleep-sub');
+        const insightsEl = document.getElementById('metrics-auto-report-insights');
+
+        if (periodBadge) periodBadge.textContent = rep.periodLabel;
+        if (repDays) repDays.textContent = `${rep.trainingDays30d}d`;
+        if (repFreq) repFreq.textContent = `~${rep.avgDaysPerWeek.toFixed(1).replace('.', ',')} d/sem`;
+        if (repVol) repVol.textContent = `${rep.totalVolume30d.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kg`;
+        if (repEx) repEx.textContent = `${rep.distinctExercises30d} ${rep.distinctExercises30d === 1 ? 'exercício' : 'exercícios'}`;
+        if (repSets) repSets.textContent = String(rep.totalSets30d);
+        if (repCardio) repCardio.textContent = `${rep.totalCardioMin30d} min`;
+        if (repCardioSub) {
+            repCardioSub.textContent = rep.totalCardioSessions30d > 0
+                ? `${rep.totalCardioSessions30d} ${rep.totalCardioSessions30d === 1 ? 'sessão' : 'sessões'}${rep.totalCardioKm30d > 0 ? ` • ${rep.totalCardioKm30d.toFixed(1).replace('.', ',')} km` : ''}`
+                : '0 sessões';
+        }
+        if (repSleep) {
+            repSleep.textContent = rep.sleepNights30d > 0
+                ? (typeof formatSleepDuration === 'function' ? formatSleepDuration(rep.avgSleptH30d) : `${rep.avgSleptH30d.toFixed(1)}h`)
+                : 'N/A';
+        }
+        if (repSleepSub) {
+            repSleepSub.textContent = rep.sleepNights30d > 0
+                ? `${rep.sleepNights30d} noites • ${rep.avgSleepEff30d}% efic.`
+                : 'Sem registros';
+        }
+
+        if (insightsEl) {
+            const toneStyles = {
+                rose: 'bg-rose-50/60 border-rose-200/80 text-rose-950',
+                emerald: 'bg-emerald-50/60 border-emerald-200/80 text-emerald-950',
+                amber: 'bg-amber-50/60 border-amber-200/80 text-amber-950',
+                indigo: 'bg-indigo-50/60 border-indigo-200/80 text-indigo-950',
+                purple: 'bg-purple-50/60 border-purple-200/80 text-purple-950',
+                zinc: 'bg-zinc-50 border-zinc-200 text-zinc-800'
+            };
+            insightsEl.innerHTML = (rep.insights || []).map(ins => {
+                const cls = toneStyles[ins.tone] || toneStyles.zinc;
+                return `
+                    <div class="rounded-2xl border p-3.5 flex items-start gap-3 ${cls}">
+                        <span class="text-lg leading-none shrink-0 mt-0.5">${ins.icon}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold uppercase tracking-wide opacity-80">${ins.title}</div>
+                            <p class="text-xs leading-relaxed mt-0.5">${ins.text}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
     }
 
@@ -1138,11 +1206,14 @@ function populateDashLoadChartSelect(evoData, forceReset) {
         sel.innerHTML = '';
 
         if (dashLoadChartScope === 'group') {
-            sel.innerHTML += `<option value="all">📊 Todos os Grupos (Upper / Lower)</option>`;
+            sel.innerHTML += `<option value="all">📊 Todos os Grupos (ABCD / Full Body)</option>`;
             sel.innerHTML += `<option value="upper_a">🏋️ Upper A</option>`;
             sel.innerHTML += `<option value="lower_a">🦵 Lower A</option>`;
             sel.innerHTML += `<option value="upper_b">🏋️ Upper B</option>`;
             sel.innerHTML += `<option value="lower_b">🦵 Lower B</option>`;
+            sel.innerHTML += `<option value="fullbody_a">⚡ Full Body A</option>`;
+            sel.innerHTML += `<option value="fullbody_b">⚡ Full Body B</option>`;
+            sel.innerHTML += `<option value="fullbody_c">⚡ Full Body C</option>`;
         } else {
             if (evo.exercises.length === 0) {
                 sel.innerHTML += `<option value="none">Sem exercícios registrados</option>`;
@@ -1195,11 +1266,12 @@ function buildLoadEvolutionChartConfig(evo, targetVal) {
 
     if (dashLoadChartScope === 'group') {
         if (targetVal === 'all' || !evo.groups[targetVal]) {
-            // Exibe apenas os 4 grupos de treino (Upper A, Lower A, Upper B, Lower B), sem Volume Total (pois não é grupo)
-            const specificGroups = ['upper_a', 'lower_a', 'upper_b', 'lower_b'];
+            // Exibe os grupos de treino (ABCD e Full Body com dados), sem Volume Total
+            const specificGroups = ['upper_a', 'lower_a', 'upper_b', 'lower_b', 'fullbody_a', 'fullbody_b', 'fullbody_c'];
             specificGroups.forEach(gk => {
                 const g = evo.groups[gk];
                 if (!g) return;
+                if (gk.startsWith('fullbody_') && !g.volumeSeries.some(v => v !== null && v > 0)) return;
                 datasets.push(buildLoadDatasetItem(g.label, g, g.color, false, {
                     order: 1,
                     pointRadius: 5.5,
@@ -1454,5 +1526,24 @@ window.closeLoadChartZoomModal = function() {
     if (dashLoadZoomChartInstance) {
         dashLoadZoomChartInstance.destroy();
         dashLoadZoomChartInstance = null;
+    }
+};
+window.copyMetricsAutoReport = function() {
+    const txt = window.__lastMonthlyAutoReportText || '';
+    if (!txt) return;
+    const btn = document.getElementById('btn-copy-monthly-report');
+    const done = () => {
+        if (btn) {
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<span>✓ Copiado!</span>';
+            setTimeout(() => { btn.innerHTML = orig; if (typeof refreshIcons === 'function') refreshIcons(); }, 1800);
+        }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => {
+            window.prompt('Copie o resumo mensal:', txt);
+        });
+    } else {
+        window.prompt('Copie o resumo mensal:', txt);
     }
 };

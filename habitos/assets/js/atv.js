@@ -23,12 +23,13 @@ const DEFAULT_CARDIO_Z2_EXERCISE = {
 const WORKOUT_PLAN = [
     {
         planId: 'upper_a',
+        split: 'abcd',
         name: 'Upper A',
         targetHours: 3.0,
         exercises: [
-            { name: 'Supino Inclinado Halteres', muscle: 'Peitoral (ênfase clavicular/superior)', variations: ['Supino Inclinado Smith', 'Máquina articulada inclinada'], sets: 3, reps: '8-12', rest: '90-120s', load: 30.00 },
-            { name: 'Remada Peito Apoiado', muscle: 'Costas (Dorsais / Romboide)', variations: ['Remada baixa no cabo (pegada neutra)', 'Remada unilateral com halter (serrote)'], sets: 3, reps: '8-12', rest: '90-120s', load: 35.00 },
-            { name: 'Elevação Lateral', muscle: 'Deltoide Lateral', variations: ['Elevação lateral na polia/cabo', 'Elevação lateral máquina'], sets: 3, reps: '10-15', rest: '60-90s', load: 5.00 },
+            { name: 'Supino Inclinado Halteres', muscle: 'Peitoral (ênfase clavicular/superior)', variations: ['Supino Inclinado Smith', 'Máquina articulada inclinada'], sets: 3, reps: '8-12', rest: '90-120s' },
+            { name: 'Remada Peito Apoiado', muscle: 'Costas (Dorsais / Romboide)', variations: ['Remada baixa no cabo (pegada neutra)', 'Remada unilateral com halter (serrote)'], sets: 3, reps: '8-12', rest: '90-120s' },
+            { name: 'Elevação Lateral', muscle: 'Deltoide Lateral', variations: ['Elevação lateral na polia/cabo', 'Elevação lateral máquina'], sets: 3, reps: '10-15', rest: '60-90s' },
             { name: 'Tríceps Corda', muscle: 'Tríceps braquial', variations: ['Tríceps testa com halteres', 'Tríceps francês na polia'], sets: 3, reps: '10-15', rest: '60-90s' },
             { name: 'Bíceps Martelo', muscle: 'Bíceps e Braquiorradial', variations: ['Rosca martelo na corda (polia)', 'Rosca Scott máquina/barra W'], sets: 3, reps: '10-15', rest: '60-90s' },
             { ...DEFAULT_CARDIO_Z2_EXERCISE, variations: [...DEFAULT_CARDIO_Z2_EXERCISE.variations] }
@@ -36,6 +37,7 @@ const WORKOUT_PLAN = [
     },
     {
         planId: 'lower_a',
+        split: 'abcd',
         name: 'Lower A',
         targetHours: 3.0,
         exercises: [
@@ -48,6 +50,7 @@ const WORKOUT_PLAN = [
     },
     {
         planId: 'upper_b',
+        split: 'abcd',
         name: 'Upper B',
         targetHours: 3.0,
         exercises: [
@@ -63,6 +66,7 @@ const WORKOUT_PLAN = [
     },
     {
         planId: 'lower_b',
+        split: 'abcd',
         name: 'Lower B',
         targetHours: 3.0,
         exercises: [
@@ -71,6 +75,53 @@ const WORKOUT_PLAN = [
             { name: 'Agachamento Búlgaro', muscle: 'Quadríceps e Glúteo Máximo', variations: ['Passada/Avanço com halteres', 'Afundo no Smith'], sets: 3, reps: '8-12', rest: '2 min' },
             { name: 'Panturrilha', muscle: 'Panturrilha', variations: ['Panturrilha sentado (Sóleo)', 'Panturrilha no Smith'], sets: 3, reps: '12-15', rest: '60-90s' },
             { name: 'Elevação de Pernas na Barra Fixa / Paralelas (Hanging Leg Raise)', muscle: 'Reto Abdominal (ênfase infra-umbilical)', variations: ['Elevação de pernas no solo com elevação pélvica', 'Abdominal canivete'], sets: 3, reps: '12-15', rest: '60-90s' }
+        ]
+    },
+    {
+        planId: 'fullbody_a',
+        split: 'fullbody',
+        name: 'Full Body A',
+        targetHours: 3.0,
+        exercises: [
+            { name: 'Goblet Squat', muscle: 'Quadríceps e Glúteos', variations: ['Agachamento no Smith', 'Hack Squat', 'Leg Press 45°'], sets: 3, reps: '8-12', rest: '2 min' },
+            { name: 'Supino Inclinado Halteres', muscle: 'Peitoral (ênfase clavicular/superior)', variations: ['Supino Reto Halteres', 'Supino Inclinado Smith', 'Máquina articulada inclinada'], sets: 3, reps: '8-12', rest: '90-120s' },
+            { name: 'Remada Peito Apoiado', muscle: 'Costas (Dorsais / Romboide)', variations: ['Remada Baixa', 'Remada unilateral com halter (serrote)'], sets: 3, reps: '8-12', rest: '90-120s' },
+            { name: 'RDL', muscle: 'Isquiotibiais e Glúteos', variations: ['Stiff com barra', 'Cadeira Flexora', 'Mesa flexora'], sets: 3, reps: '8-12', rest: '2 min' },
+            { name: 'Elevação Lateral', muscle: 'Deltoide Lateral', variations: ['Elevação Lateral na Polia', 'Elevação lateral máquina'], sets: 3, reps: '10-15', rest: '60-90s' },
+            { name: 'Tríceps Corda', muscle: 'Tríceps braquial', variations: ['Tríceps Francês na Polia', 'Tríceps testa com halteres'], sets: 3, reps: '10-15', rest: '60-90s' },
+            { name: 'Bíceps Martelo', muscle: 'Bíceps e Braquiorradial', variations: ['Rosca Direta Barra W / Halteres', 'Rosca Scott máquina/barra W'], sets: 3, reps: '10-15', rest: '60-90s' },
+            { name: 'Abdominal na Polia Alta (Cable Crunch)', muscle: 'Reto Abdominal (ênfase superior e média)', variations: ['Crunch no solo com carga', 'Elevação de Pernas na Barra Fixa / Paralelas (Hanging Leg Raise)'], sets: 3, reps: '12-15', rest: '60-90s' }
+        ]
+    },
+    {
+        planId: 'fullbody_b',
+        split: 'fullbody',
+        name: 'Full Body B',
+        targetHours: 3.0,
+        exercises: [
+            { name: 'Leg Press 45°', muscle: 'Quadríceps e Glúteos', variations: ['Agachamento livre', 'Hack Squat', 'Goblet Squat'], sets: 3, reps: '8-12', rest: '2 min' },
+            { name: 'Puxada Alta', muscle: 'Costas (Dorsal - largura)', variations: ['Puxada triângulo', 'Barra fixa assistida (Graviton)'], sets: 3, reps: '8-12', rest: '90-120s' },
+            { name: 'Supino Reto Halteres', muscle: 'Peitoral (ênfase esternocostal/média)', variations: ['Supino reto com barra', 'Supino máquina articulada', 'Crucifixo / Peck Deck'], sets: 3, reps: '8-12', rest: '90-120s' },
+            { name: 'Cadeira Flexora', muscle: 'Isquiotibiais (flexores de joelho)', variations: ['Mesa flexora deitada', 'RDL', 'Stiff com barra'], sets: 3, reps: '10-15', rest: '60-90s' },
+            { name: 'Desenvolvimento Halteres', muscle: 'Deltoide Anterior e Tríceps', variations: ['Desenvolvimento máquina articulada', 'Desenvolvimento no Smith'], sets: 3, reps: '8-12', rest: '90-120s' },
+            { name: 'Rosca Direta Barra W / Halteres', muscle: 'Bíceps e Braquiorradial', variations: ['Rosca inclinada 45° com halteres', 'Bíceps Martelo'], sets: 3, reps: '10-15', rest: '60-90s' },
+            { name: 'Tríceps Francês na Polia', muscle: 'Tríceps braquial', variations: ['Tríceps pulley barra reta/W', 'Tríceps Corda'], sets: 3, reps: '10-15', rest: '60-90s' },
+            { name: 'Panturrilha em Pé', muscle: 'Panturrilha (Gastrocnêmio)', variations: ['Panturrilha no Leg Press', 'Panturrilha sentado (Sóleo)'], sets: 3, reps: '12-15', rest: '60-90s' }
+        ]
+    },
+    {
+        planId: 'fullbody_c',
+        split: 'fullbody',
+        name: 'Full Body C',
+        targetHours: 3.0,
+        exercises: [
+            { name: 'Agachamento Búlgaro', muscle: 'Quadríceps e Glúteo Máximo', variations: ['Passada/Avanço com halteres', 'Afundo no Smith', 'Cadeira Extensora'], sets: 3, reps: '8-12', rest: '2 min' },
+            { name: 'Remada Baixa', muscle: 'Costas (Espessura / Meio das costas)', variations: ['Remada curvada com pegada pronada', 'Remada articulada'], sets: 3, reps: '8-12', rest: '90-120s' },
+            { name: 'Crucifixo / Peck Deck', muscle: 'Peitoral (isolador)', variations: ['Supino Inclinado Halteres', 'Supino Reto Halteres'], sets: 3, reps: '10-15', rest: '60-90s' },
+            { name: 'Cadeira Extensora', muscle: 'Quadríceps (ênfase reto femoral)', variations: ['Hack Squat', 'Goblet Squat'], sets: 3, reps: '12-15', rest: '60-90s' },
+            { name: 'Elevação Lateral na Polia', muscle: 'Deltoide Lateral', variations: ['Elevação Lateral', 'Elevação lateral máquina'], sets: 3, reps: '10-15', rest: '60-90s' },
+            { name: 'Panturrilha', muscle: 'Panturrilha', variations: ['Panturrilha em Pé', 'Panturrilha sentado (Sóleo)'], sets: 3, reps: '12-15', rest: '60-90s' },
+            { name: 'Elevação de Pernas na Barra Fixa / Paralelas (Hanging Leg Raise)', muscle: 'Reto Abdominal (ênfase infra-umbilical)', variations: ['Abdominal na Polia Alta (Cable Crunch)', 'Abdominal canivete'], sets: 3, reps: '12-15', rest: '60-90s' }
         ]
     }
 ];
@@ -244,13 +295,14 @@ function loadWorkoutCatalogCustomizations() {
                 }
             });
             const isLowerWorkout = w.planId === 'lower_a' || w.planId === 'lower_b';
+            const isFullBodyWorkout = w.planId === 'fullbody_a' || w.planId === 'fullbody_b' || w.planId === 'fullbody_c';
             if (isLowerWorkout) {
                 const beforeLen = w.exercises.length;
                 w.exercises = w.exercises.filter(ex => !isCardioExercise(ex.name, ex.muscle));
                 if (w.exercises.length !== beforeLen) {
                     catMigrated = true;
                 }
-            } else {
+            } else if (!isFullBodyWorkout) {
                 let hasCardio = false;
                 w.exercises.forEach(ex => {
                     if (isCardioExercise(ex.name, ex.muscle)) {
@@ -313,10 +365,13 @@ function formatDateDDMMYYYY(isoStr) {
 }
 
 let selectedAtvDate = getLocalISODate();
+let lastKnownAtvTodayIso = selectedAtvDate;
+let workoutSplitMode = 'abcd'; // 'abcd' | 'fullbody'
 let selectedWorkoutPlanId = 'upper_a';
 let atvSubMode = 'strength'; // 'strength' | 'aerobic'
 let atvUiState = {
     selectedAtvDate: '',
+    workoutSplitMode: 'abcd',
     selectedWorkoutPlanId: 'upper_a',
     atvSubMode: 'strength',
     historyPeriod: 'day', // 'day' | '15d' | 'all'
@@ -341,17 +396,36 @@ let atvUiState = {
 };
 let isAtvUiStateLoaded = false;
 
+window.resetAtvDateToToday = function(force = false) {
+    const nowToday = getLocalISODate();
+    if (force || nowToday !== lastKnownAtvTodayIso) {
+        lastKnownAtvTodayIso = nowToday;
+        selectedAtvDate = nowToday;
+        atvUiState.selectedAtvDate = nowToday;
+        return true;
+    }
+    return false;
+};
+
 function loadAtvUiState() {
     loadWorkoutCatalogCustomizations();
     if (isAtvUiStateLoaded) return;
     isAtvUiStateLoaded = true;
+    // Sempre inicia na data de HOJE ao abrir a aba de Atividade Física
+    selectedAtvDate = getLocalISODate();
+    lastKnownAtvTodayIso = selectedAtvDate;
     try {
         const raw = SafeStorage.getItem(ATV_UI_STATE_KEY);
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
-                if (parsed.selectedAtvDate) selectedAtvDate = parsed.selectedAtvDate;
-                if (parsed.selectedWorkoutPlanId) selectedWorkoutPlanId = parsed.selectedWorkoutPlanId;
+                if (parsed.workoutSplitMode === 'fullbody' || parsed.workoutSplitMode === 'abcd') {
+                    workoutSplitMode = parsed.workoutSplitMode;
+                }
+                if (parsed.selectedWorkoutPlanId) {
+                    selectedWorkoutPlanId = parsed.selectedWorkoutPlanId;
+                    if (selectedWorkoutPlanId.startsWith('fullbody_')) workoutSplitMode = 'fullbody';
+                }
                 if (parsed.atvSubMode === 'aerobic' || parsed.atvSubMode === 'strength') {
                     atvSubMode = parsed.atvSubMode;
                 }
@@ -359,12 +433,18 @@ function loadAtvUiState() {
                 if (parsed.cardInputs && typeof parsed.cardInputs === 'object') {
                     Object.keys(parsed.cardInputs).forEach(k => {
                         if (/^\d{4}-\d{2}-\d{2}_/.test(k)) {
-                            cleanCardInputs[k] = parsed.cardInputs[k];
+                            // Garante que o campo de carga nunca restaure preenchimento antigo ao abrir outro dia
+                            const ciObj = parsed.cardInputs[k] || {};
+                            cleanCardInputs[k] = {
+                                ...ciObj,
+                                weight: k.startsWith(selectedAtvDate + '_') ? (ciObj.weight || '') : ''
+                            };
                         }
                     });
                 }
                 atvUiState = {
                     selectedAtvDate,
+                    workoutSplitMode,
                     selectedWorkoutPlanId,
                     atvSubMode,
                     historyPeriod: (parsed.historyPeriod === '15d' || parsed.historyPeriod === 'all') ? parsed.historyPeriod : 'day',
@@ -398,6 +478,7 @@ function loadAtvUiState() {
 
 function saveAtvUiState() {
     atvUiState.selectedAtvDate = selectedAtvDate;
+    atvUiState.workoutSplitMode = workoutSplitMode;
     atvUiState.selectedWorkoutPlanId = selectedWorkoutPlanId;
     atvUiState.atvSubMode = atvSubMode;
     SafeStorage.setItem(ATV_UI_STATE_KEY, JSON.stringify(atvUiState));
@@ -468,26 +549,23 @@ function parseRepsNumber(repsStr) {
     return matchSingle ? parseFloat(matchSingle[1]) : 10;
 }
 
+/* Normalização exata de nome de exercício (apenas trim + espaços múltiplos + minúsculas, sem misturar exercícios parecidos) */
+function normalizeExactExerciseName(name) {
+    return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
 /* ------------------------------------------------------------------
- * Obtém a última carga/velocidade executada de referência para um exercício
- * (prioriza a última execução do próprio exercício; caso não haja, usa a última do grupo do card ou fallbackLoad).
+ * Obtém a última carga/velocidade executada de referência para UM exercício específico,
+ * estritamente com base no histórico real (atvLogs) por correspondência EXATA do nome.
+ * - Não compartilha referência entre variações ou nomes parecidos.
+ * - Se o exercício nunca foi executado no histórico, retorna null (exibido como "N/A").
  * ------------------------------------------------------------------ */
-function calcWeightedExerciseRefLoad(exerciseNames, fallbackLoad) {
-    const namesArr = (Array.isArray(exerciseNames) ? exerciseNames : [exerciseNames])
-        .filter(Boolean)
-        .map(n => String(n).trim().toLowerCase());
-    if (namesArr.length === 0) {
-        if (fallbackLoad !== undefined && fallbackLoad !== null && !isNaN(fallbackLoad) && Number(fallbackLoad) > 0) {
-            return parseFloat(Number(fallbackLoad).toFixed(2));
-        }
-        return null;
-    }
+function calcWeightedExerciseRefLoad(exerciseNameOrArr) {
+    const rawPrimary = Array.isArray(exerciseNameOrArr) ? exerciseNameOrArr[0] : exerciseNameOrArr;
+    const primaryName = normalizeExactExerciseName(rawPrimary);
+    if (!primaryName) return null;
 
-    const primaryName = namesArr[0];
-    const namesSet = new Set(namesArr);
-
-    let lastPrimaryWeight = null;
-    let lastGroupWeight = null;
+    let lastExactWeight = null;
 
     const sortedDates = Object.keys(atvLogs || {}).sort();
     sortedDates.forEach(dateKey => {
@@ -497,25 +575,15 @@ function calcWeightedExerciseRefLoad(exerciseNames, fallbackLoad) {
             if (!item || !item.exerciseName) return;
             const w = parseFloat(item.weight) || 0;
             if (w <= 0) return;
-            const itemNameLower = String(item.exerciseName).trim().toLowerCase();
-            if (itemNameLower === primaryName) {
-                lastPrimaryWeight = w;
-            }
-            if (namesSet.has(itemNameLower)) {
-                lastGroupWeight = w;
+            const itemNameNorm = normalizeExactExerciseName(item.exerciseName);
+            if (itemNameNorm === primaryName) {
+                lastExactWeight = w;
             }
         });
     });
 
-    if (lastPrimaryWeight !== null) {
-        return parseFloat(Number(lastPrimaryWeight).toFixed(2));
-    }
-    if (lastGroupWeight !== null) {
-        return parseFloat(Number(lastGroupWeight).toFixed(2));
-    }
-
-    if (fallbackLoad !== undefined && fallbackLoad !== null && !isNaN(fallbackLoad) && Number(fallbackLoad) > 0) {
-        return parseFloat(Number(fallbackLoad).toFixed(2));
+    if (lastExactWeight !== null) {
+        return parseFloat(Number(lastExactWeight).toFixed(2));
     }
     return null;
 }
@@ -648,7 +716,7 @@ function loadAtvLogs() {
         atvLogs = {};
     }
     let migrated = false;
-    const validPlans = ['upper_a', 'lower_a', 'upper_b', 'lower_b', 'cardio_z2', 'custom'];
+    const validPlans = ['upper_a', 'lower_a', 'upper_b', 'lower_b', 'fullbody_a', 'fullbody_b', 'fullbody_c', 'cardio_z2', 'custom'];
     Object.keys(atvLogs).forEach(dateKey => {
         const list = atvLogs[dateKey];
         if (!Array.isArray(list)) return;
@@ -722,8 +790,7 @@ window.onAtvCardFieldChange = function(cardIndex, exerciseChanged = false) {
         const isCardio = isCardioExercise(chosenName, ex.muscle);
         const unitShort = isCardio ? 'km/h' : 'kg';
         const exCustomMeta = (ex.customMeta && ex.customMeta[chosenName]) ? ex.customMeta[chosenName] : {};
-        const fallbackLoadForSelected = exCustomMeta.load !== undefined ? exCustomMeta.load : ex.load;
-        const refVal = calcWeightedExerciseRefLoad([chosenName, ex.name, ...(ex.variations || [])], fallbackLoadForSelected);
+        const refVal = calcWeightedExerciseRefLoad(chosenName);
         const refFormatted = refVal !== null ? formatWeightNumber(refVal) : '';
 
         if (exerciseChanged) {
@@ -758,23 +825,28 @@ window.onAtvCardFieldChange = function(cardIndex, exerciseChanged = false) {
                 const baseCardTitle = isCardio
                     ? (chosenName === CARDIO_Z2_NAME ? CARDIO_Z2_NAME : `${CARDIO_Z2_NAME} - ${chosenName}`)
                     : `${workout.name} - ${chosenName}`;
-                titleEl.textContent = `${baseCardTitle}${refFormatted ? ` (ref. ${refFormatted} ${unitShort})` : ''}`;
+                titleEl.textContent = `${baseCardTitle} (${refFormatted ? `ref. ${refFormatted} ${unitShort}` : 'ref. N/A'})`;
                 titleEl.title = titleEl.textContent;
             }
             const refBadgeEl = document.getElementById(`atv-card-ref-badge-${cardIndex}`);
             if (refBadgeEl) {
+                refBadgeEl.classList.remove('hidden');
                 if (isCardio) {
-                    refBadgeEl.textContent = refFormatted ? `🏃 ref: ${refFormatted} km/h` : '🏃 km/h';
-                    refBadgeEl.classList.remove('hidden');
+                    refBadgeEl.textContent = refFormatted ? `🏃 ref: ${refFormatted} km/h` : '🏃 ref: N/A';
+                    refBadgeEl.className = refFormatted
+                        ? 'px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold'
+                        : 'px-2.5 py-1 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-500 font-semibold';
                 } else if (refFormatted) {
                     refBadgeEl.textContent = `${isBwEx ? '🤸 ' : ''}ref: ${refFormatted} ${unitShort}`;
-                    refBadgeEl.classList.remove('hidden');
+                    refBadgeEl.className = 'px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-100 text-rose-700 font-bold';
                 } else {
-                    refBadgeEl.classList.add('hidden');
+                    refBadgeEl.textContent = 'ref: N/A';
+                    refBadgeEl.className = 'px-2.5 py-1 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-500 font-semibold';
                 }
             }
+            // Mantém o campo de carga vazio ao trocar exercício para não pré-preencher com carga de referência
             if (weightEl) {
-                weightEl.value = refFormatted || '';
+                weightEl.value = '';
             }
             const weightLabelEl = document.getElementById(`atv-card-weight-label-${cardIndex}`);
             if (weightLabelEl) {
@@ -856,9 +928,9 @@ window.openAtvCardConfigModal = function(cardIndex) {
     if (restField) restField.value = cm.rest || ex.rest || (isCardio ? '-' : '90s');
     if (rpeField) rpeField.value = cm.rpe || ex.rpe || '';
 
-    const fallbackLoad = cm.load !== undefined ? cm.load : ex.load;
-    const lastLoad = calcWeightedExerciseRefLoad([chosenName, ex.name, ...(ex.variations || [])], fallbackLoad);
-    if (loadField) loadField.value = lastLoad !== null ? formatWeightNumber(lastLoad) : '';
+    const lastLoad = calcWeightedExerciseRefLoad(chosenName);
+    const effectiveCfgLoad = lastLoad !== null ? lastLoad : (cm.isBodyweight && cm.load > 0 ? cm.load : null);
+    if (loadField) loadField.value = effectiveCfgLoad !== null ? formatWeightNumber(effectiveCfgLoad) : '';
 
     const isBw = !!(cm.isBodyweight || ex.isBodyweight || /b[uú]lgaro|barra fixa|flex[aã]o|paralela|canivete|abdom/i.test(chosenName) && !lastLoad);
     const bwChk = document.getElementById('atv-card-cfg-is-bw');
@@ -905,7 +977,7 @@ window.onAtvCardConfigReuseSelect = function(chosenExName) {
     if (restField && (cm.rest || (meta && meta.rest))) restField.value = cm.rest || meta.rest;
     if (rpeField && (cm.rpe || (meta && meta.rpe))) rpeField.value = cm.rpe || meta.rpe || '';
 
-    const lastLoad = calcWeightedExerciseRefLoad([chosenExName], cm.load !== undefined ? cm.load : (meta ? meta.load : undefined));
+    const lastLoad = calcWeightedExerciseRefLoad(chosenExName);
     if (loadField) loadField.value = lastLoad !== null ? formatWeightNumber(lastLoad) : '';
 };
 
@@ -985,17 +1057,13 @@ window.saveAtvCardConfigModal = function(event) {
     ex.rest = newRest;
     ex.rpe = newRpe || undefined;
     ex.isBodyweight = isBw;
-    if (newLoadVal > 0) {
-        ex.load = parseFloat(newLoadVal.toFixed(2));
-    }
-
     if (!ex.customMeta || typeof ex.customMeta !== 'object') ex.customMeta = {};
     ex.customMeta[newName] = {
         sets: newSets,
         reps: newReps,
         rest: newRest,
         rpe: newRpe || undefined,
-        load: newLoadVal > 0 ? parseFloat(newLoadVal.toFixed(2)) : (ex.load || 0),
+        load: newLoadVal > 0 ? parseFloat(newLoadVal.toFixed(2)) : 0,
         isBodyweight: isBw,
         bodyweightKg: isBw ? bwKg : undefined,
         bwFactor: isBw ? bwFactor : undefined,
@@ -1007,7 +1075,7 @@ window.saveAtvCardConfigModal = function(event) {
     atvUiState.cardInputs[key] = {
         ...(atvUiState.cardInputs[key] || {}),
         exercise: newName,
-        weight: newLoadVal > 0 ? formatWeightNumber(newLoadVal) : (atvUiState.cardInputs[key]?.weight || '')
+        weight: ''
     };
 
     saveWorkoutCatalogCustomizations();
@@ -1064,7 +1132,7 @@ window.onAtvCustomReuseSelect = function(chosenExName) {
     if (repsEl && (cm.reps || (meta && meta.reps))) repsEl.value = cm.reps || meta.reps;
     if (restEl && (cm.rest || (meta && meta.rest))) restEl.value = cm.rest || meta.rest;
 
-    const lastLoad = calcWeightedExerciseRefLoad([chosenExName], cm.load !== undefined ? cm.load : (meta ? meta.load : undefined));
+    const lastLoad = calcWeightedExerciseRefLoad(chosenExName);
     if (loadEl && lastLoad !== null) loadEl.value = formatWeightNumber(lastLoad);
 
     window.onAtvCustomFieldChange(false);
@@ -1186,9 +1254,29 @@ window.setYesterdayAtvDate = function() {
     renderAtvFisicaInteractiveView();
 };
 
+/* Seleção da Divisão de Treino: ABCD (Upper/Lower) ou Full Body */
+window.setAtvSplitMode = function(mode) {
+    workoutSplitMode = mode === 'fullbody' ? 'fullbody' : 'abcd';
+    const validIds = workoutSplitMode === 'fullbody'
+        ? ['fullbody_a', 'fullbody_b', 'fullbody_c']
+        : ['upper_a', 'lower_a', 'upper_b', 'lower_b'];
+    if (!validIds.includes(selectedWorkoutPlanId)) {
+        selectedWorkoutPlanId = validIds[0];
+    }
+    atvUiState.carouselScrollLeft = 0;
+    atvUiState.customInputs.slotIndex = '0';
+    saveAtvUiState();
+    renderAtvFisicaInteractiveView();
+};
+
 /* Seleção do treino no topo */
 window.selectAtvWorkoutPlan = function(planId) {
     selectedWorkoutPlanId = planId;
+    if (String(planId).startsWith('fullbody_')) {
+        workoutSplitMode = 'fullbody';
+    } else if (['upper_a', 'lower_a', 'upper_b', 'lower_b'].includes(planId)) {
+        workoutSplitMode = 'abcd';
+    }
     atvUiState.carouselScrollLeft = 0;
     atvUiState.customInputs.slotIndex = '0';
     saveAtvUiState();
@@ -1295,27 +1383,31 @@ function refreshAtvHistoryAndCardBadges() {
             const chosenIsCardio = isCardioExercise(chosenName, ex.muscle);
             const unitShort = chosenIsCardio ? 'km/h' : 'kg';
             const exCustomMeta = (ex.customMeta && ex.customMeta[chosenName]) ? ex.customMeta[chosenName] : null;
-            const fallbackLoad = (exCustomMeta && exCustomMeta.load !== undefined) ? exCustomMeta.load : ex.load;
-            const refVal = calcWeightedExerciseRefLoad([chosenName, ex.name, ...(ex.variations || [])], fallbackLoad);
+            const refVal = calcWeightedExerciseRefLoad(chosenName);
             const refFormatted = refVal !== null ? formatWeightNumber(refVal) : '';
             const titleEl = document.getElementById(`atv-card-title-${idx}`);
             if (titleEl) {
                 const baseCardTitle = chosenIsCardio
                     ? (chosenName === CARDIO_Z2_NAME ? CARDIO_Z2_NAME : `${CARDIO_Z2_NAME} - ${chosenName}`)
                     : `${workout.name} - ${chosenName}`;
-                titleEl.textContent = `${baseCardTitle}${refFormatted ? ` (ref. ${refFormatted} ${unitShort})` : ''}`;
+                titleEl.textContent = `${baseCardTitle} (${refFormatted ? `ref. ${refFormatted} ${unitShort}` : 'ref. N/A'})`;
+                titleEl.title = titleEl.textContent;
             }
             const refBadgeEl = document.getElementById(`atv-card-ref-badge-${idx}`);
             if (refBadgeEl) {
+                refBadgeEl.classList.remove('hidden');
                 if (chosenIsCardio) {
-                    refBadgeEl.textContent = refFormatted ? `🏃 ref: ${refFormatted} km/h` : '🏃 km/h';
-                    refBadgeEl.classList.remove('hidden');
+                    refBadgeEl.textContent = refFormatted ? `🏃 ref: ${refFormatted} km/h` : '🏃 ref: N/A';
+                    refBadgeEl.className = refFormatted
+                        ? 'px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold'
+                        : 'px-2.5 py-1 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-500 font-semibold';
                 } else if (refFormatted) {
                     const bwPrefix = (exCustomMeta && exCustomMeta.isBodyweight) ? '🤸 ' : '';
                     refBadgeEl.textContent = `${bwPrefix}ref: ${refFormatted} ${unitShort}`;
-                    refBadgeEl.classList.remove('hidden');
+                    refBadgeEl.className = 'px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-100 text-rose-700 font-bold';
                 } else {
-                    refBadgeEl.classList.add('hidden');
+                    refBadgeEl.textContent = 'ref: N/A';
+                    refBadgeEl.className = 'px-2.5 py-1 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-500 font-semibold';
                 }
             }
         });
@@ -1341,14 +1433,10 @@ window.submitAtvCardLog = function(cardIndex) {
     const weightInput = document.getElementById(`atv-card-weight-${cardIndex}`);
     let weightVal = weightInput ? getWeightNumericValue(weightInput.value) : 0;
 
-    // Se o usuário deixou o campo em branco mas há última carga ou peso corporal configurado, utiliza a referência
+    // Se o exercício usa calculadora de peso corporal e o usuário deixou o campo em branco, aplica a carga corporal configurada
     const isCardio = isCardioExercise(chosenName, ex.muscle);
-    if (!isCardio && weightVal <= 0) {
-        const fallbackLoad = exCustomMeta.load !== undefined ? exCustomMeta.load : ex.load;
-        const refVal = calcWeightedExerciseRefLoad([chosenName, ex.name, ...(ex.variations || [])], fallbackLoad);
-        if (refVal !== null && refVal > 0) {
-            weightVal = refVal;
-        }
+    if (!isCardio && weightVal <= 0 && exCustomMeta.isBodyweight && parseFloat(exCustomMeta.load) > 0) {
+        weightVal = parseFloat(exCustomMeta.load);
     }
 
     const notesInput = document.getElementById(`atv-card-notes-${cardIndex}`);
@@ -1371,11 +1459,8 @@ window.submitAtvCardLog = function(cardIndex) {
     const editedReps = String(exCustomMeta.reps || ex.reps || (isCardio ? '20 min' : '8-12'));
     const editedRest = !isCardio ? String(exCustomMeta.rest || ex.rest || '90s') : '-';
 
-    // Persiste a última carga executada como referência do card
+    // Persiste metadados específicos apenas para este exercício (sem sobrescrever ex.load de variações irmãs)
     if (!isCardio) {
-        if (weightVal > 0) {
-            ex.load = parseFloat(weightVal.toFixed(2));
-        }
         if (!ex.customMeta || typeof ex.customMeta !== 'object') ex.customMeta = {};
         ex.customMeta[chosenName] = {
             ...(ex.customMeta[chosenName] || {}),
@@ -1383,7 +1468,7 @@ window.submitAtvCardLog = function(cardIndex) {
             reps: editedReps,
             rest: editedRest,
             rpe: rpeVal || undefined,
-            load: weightVal > 0 ? parseFloat(weightVal.toFixed(2)) : (exCustomMeta.load || ex.load || 0),
+            load: weightVal > 0 ? parseFloat(weightVal.toFixed(2)) : (exCustomMeta.load || 0),
             updatedAt: selectedAtvDate || getLocalISODate()
         };
     }
@@ -1473,7 +1558,7 @@ window.submitAtvCardLog = function(cardIndex) {
         });
     }
 
-    if (weightInput && weightVal > 0) weightInput.value = formatWeightNumber(weightVal);
+    if (weightInput) weightInput.value = '';
     if (notesInput) notesInput.value = '';
 
     const track = document.getElementById('atv-carousel-track');
@@ -2625,7 +2710,7 @@ function syncEditModalFieldsForSlotAndExercise(card, exerciseName, logObj, isSwi
             if (setsField) setsField.value = card.sets || 3;
             if (repsField) repsField.value = card.reps || '8-12';
             if (restField) restField.value = card.rest || '90-120s';
-            const suggested = calcWeightedExerciseRefLoad([exerciseName, card.name, ...(card.variations || [])], card.load);
+            const suggested = calcWeightedExerciseRefLoad(exerciseName);
             if (weightField && suggested !== null) weightField.value = formatWeightNumber(suggested);
         } else if (logObj) {
             if (setsField) setsField.value = logObj.sets || card.sets || 3;
@@ -3453,12 +3538,24 @@ function renderAtvFisicaInteractiveView() {
         ? `📅 Agenda de ${dayRef.shortName}: <strong class="text-zinc-900">${scheduledPlanName}</strong>`
         : `📅 Nenhum treino específico agendado para ${dayRef.shortName}.`;
 
-    const workoutOptions = [
-        { id: 'upper_a', label: 'Upper A', tag: 'Superiores A' },
-        { id: 'lower_a', label: 'Lower A', tag: 'Inferiores A' },
-        { id: 'upper_b', label: 'Upper B', tag: 'Superiores B' },
-        { id: 'lower_b', label: 'Lower B', tag: 'Inferiores B' }
-    ];
+    const workoutOptionsBySplit = {
+        abcd: [
+            { id: 'upper_a', label: 'Upper A', tag: 'Treino A • Sup.' },
+            { id: 'lower_a', label: 'Lower A', tag: 'Treino B • Inf.' },
+            { id: 'upper_b', label: 'Upper B', tag: 'Treino C • Sup.' },
+            { id: 'lower_b', label: 'Lower B', tag: 'Treino D • Inf.' }
+        ],
+        fullbody: [
+            { id: 'fullbody_a', label: 'Full Body A', tag: 'Corpo Todo A' },
+            { id: 'fullbody_b', label: 'Full Body B', tag: 'Corpo Todo B' },
+            { id: 'fullbody_c', label: 'Full Body C', tag: 'Corpo Todo C' }
+        ]
+    };
+
+    const workoutOptions = workoutOptionsBySplit[workoutSplitMode] || workoutOptionsBySplit.abcd;
+    if (!workoutOptions.some(wo => wo.id === selectedWorkoutPlanId)) {
+        selectedWorkoutPlanId = workoutOptions[0].id;
+    }
 
     const currentWorkout = WORKOUT_PLAN.find(w => w.planId === selectedWorkoutPlanId) || WORKOUT_PLAN[0];
     const currentLogs = atvLogs[selectedAtvDate] || [];
@@ -3495,13 +3592,12 @@ function renderAtvFisicaInteractiveView() {
         const inputLabelText = isCardio ? 'Velocidade (km/h)' : 'Carga (kg)';
 
         const exCustomMeta = (ex.customMeta && ex.customMeta[selectedExName]) ? ex.customMeta[selectedExName] : {};
-        const fallbackLoadForSelected = exCustomMeta.load !== undefined ? exCustomMeta.load : ex.load;
-        const weightedRef = calcWeightedExerciseRefLoad([selectedExName, ex.name, ...(ex.variations || [])], fallbackLoadForSelected);
+        // Referência estritamente do histórico deste exercício exato (sem compartilhar entre nomes parecidos); N/A se nunca executado
+        const weightedRef = calcWeightedExerciseRefLoad(selectedExName);
         const suggestedLoad = weightedRef !== null ? formatWeightNumber(weightedRef) : '';
 
-        const weightValueToUse = savedCardState.weight !== undefined && savedCardState.weight !== ''
-            ? savedCardState.weight
-            : (suggestedLoad || '');
+        // Campo de preencher carga de hoje sempre inicia vazio (apenas preserva rascunho se o usuário já começou a digitar hoje)
+        const weightValueToUse = savedCardState.weight || '';
         const notesValueToUse = savedCardState.notes || '';
         const setsValueToUse = String(exCustomMeta.sets || ex.sets || 3);
         const repsValueToUse = String(exCustomMeta.reps || ex.reps || (isCardio ? '15-20 min' : '8-12'));
@@ -3509,8 +3605,7 @@ function renderAtvFisicaInteractiveView() {
         const rpeValueToUse = String(exCustomMeta.rpe || ex.rpe || '');
         const isBwEx = !!(exCustomMeta.isBodyweight || ex.isBodyweight);
 
-        // Na lista do dropdown do exercício, a ref da carga fica OCULTA e aparece só no título do exercício quando selecionado
-        // Para o card de Cardio Zona 2, desassocia de Upper/Lower e mostra simplesmente 'Cardio Zona 2'
+        // Na lista do dropdown do exercício, a ref da carga fica OCULTA e aparece só no título/badge do exercício selecionado
         const mainOptionLabel = cardIsCardio ? CARDIO_Z2_NAME : `${currentWorkout.name} - ${ex.name}`;
         const selectOptionsHTML = [
             `<option value="${ex.name}" ${selectedExName === ex.name ? 'selected' : ''}>${mainOptionLabel}</option>`,
@@ -3522,20 +3617,23 @@ function renderAtvFisicaInteractiveView() {
         const baseCardTitle = isCardio
             ? (selectedExName === CARDIO_Z2_NAME ? CARDIO_Z2_NAME : `${CARDIO_Z2_NAME} - ${selectedExName}`)
             : `${currentWorkout.name} - ${selectedExName}`;
-        const cardTitleText = `${baseCardTitle}${suggestedLoad ? ` (ref. ${suggestedLoad} ${unitShort})` : ''}`;
+        const cardTitleText = `${baseCardTitle} (${suggestedLoad ? `ref. ${suggestedLoad} ${unitShort}` : 'ref. N/A'})`;
 
-        // Item 6: No card do sistema cardiovascular, retirar o ícone de alvo REPS e deixar apenas o ícone de tempo e algum que indique km/h
+        const refBadgeClass = isCardio
+            ? (suggestedLoad ? 'px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold' : 'px-2.5 py-1 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-500 font-semibold')
+            : (suggestedLoad ? 'px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-100 text-rose-700 font-bold' : 'px-2.5 py-1 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-500 font-semibold');
+
         const cardBadgesHTML = isCardio
             ? `
                 <span id="atv-card-target-badge-${idx}" class="px-2.5 py-1 rounded-xl bg-zinc-100 text-zinc-800 font-semibold">⏱️ ${repsValueToUse || '15-20 min'}</span>
                 ${rpeValueToUse ? `<span id="atv-card-rpe-badge-${idx}" class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-bold">RPE ${rpeValueToUse}</span>` : `<span id="atv-card-rpe-badge-${idx}" class="hidden px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-bold"></span>`}
-                <span id="atv-card-ref-badge-${idx}" class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">🏃 ${suggestedLoad ? `ref: ${suggestedLoad} km/h` : 'km/h'}</span>
+                <span id="atv-card-ref-badge-${idx}" class="${refBadgeClass}">🏃 ${suggestedLoad ? `ref: ${suggestedLoad} km/h` : 'ref: N/A'}</span>
             `
             : `
                 <span id="atv-card-target-badge-${idx}" class="px-2.5 py-1 rounded-xl bg-zinc-100 text-zinc-800 font-semibold">🎯 ${setsValueToUse}× ${repsValueToUse}</span>
                 <span id="atv-card-rest-badge-${idx}" class="px-2.5 py-1 rounded-xl bg-zinc-100 text-zinc-700">⏱️ ${restValueToUse}</span>
                 ${rpeValueToUse ? `<span id="atv-card-rpe-badge-${idx}" class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-bold">RPE ${rpeValueToUse}</span>` : `<span id="atv-card-rpe-badge-${idx}" class="hidden px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-bold"></span>`}
-                <span id="atv-card-ref-badge-${idx}" class="${suggestedLoad ? '' : 'hidden '}px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-100 text-rose-700 font-bold">${isBwEx ? '🤸 ' : ''}ref: ${suggestedLoad} ${unitShort}</span>
+                <span id="atv-card-ref-badge-${idx}" class="${refBadgeClass}">${suggestedLoad ? `${isBwEx ? '🤸 ' : ''}ref: ${suggestedLoad} ${unitShort}` : 'ref: N/A'}</span>
             `;
 
         return `
@@ -3749,10 +3847,17 @@ function renderAtvFisicaInteractiveView() {
 
     const completionBallHTML = buildCompletionBallHTML(currentWorkout, selectedAtvDate);
 
+    const splitAbcdCls = workoutSplitMode === 'abcd'
+        ? "px-3.5 py-1.5 rounded-full bg-black text-white text-xs font-bold shadow-xs transition"
+        : "px-3.5 py-1.5 rounded-full text-zinc-600 hover:text-black text-xs font-semibold transition";
+    const splitFbCls = workoutSplitMode === 'fullbody'
+        ? "px-3.5 py-1.5 rounded-full bg-black text-white text-xs font-bold shadow-xs transition"
+        : "px-3.5 py-1.5 rounded-full text-zinc-600 hover:text-black text-xs font-semibold transition";
+
     const strengthSectionHTML = `
-            <!-- 2. SELETOR DE ATIVIDADE (UPPER / LOWER A / B) + BOLA VERDE 100% COMPLETO -->
+            <!-- 2. SELETOR DE DIVISÃO (ABCD vs FULL BODY) + TREINO DO DIA + BOLA VERDE 100% COMPLETO -->
             <div class="bg-white border border-zinc-200 rounded-3xl p-5 shadow-sm space-y-4">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
                     <div class="flex items-center gap-3.5">
                         <div id="atv-completion-ball-container">
                             ${completionBallHTML}
@@ -3762,8 +3867,14 @@ function renderAtvFisicaInteractiveView() {
                             <h3 class="text-lg font-bold text-zinc-900">Selecione o Treino do Dia</h3>
                         </div>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        ${workoutSelectorButtonsHTML}
+                    <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-between lg:justify-end">
+                        <div class="inline-flex items-center bg-zinc-100 p-1 rounded-full border border-zinc-200 shrink-0" title="Escolha a divisão de treino">
+                            <button type="button" id="btn-split-abcd" onclick="setAtvSplitMode('abcd')" class="${splitAbcdCls}">ABCD</button>
+                            <button type="button" id="btn-split-fullbody" onclick="setAtvSplitMode('fullbody')" class="${splitFbCls}">Full Body</button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${workoutSelectorButtonsHTML}
+                        </div>
                     </div>
                 </div>
 

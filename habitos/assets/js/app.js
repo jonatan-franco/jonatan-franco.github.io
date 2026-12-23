@@ -79,6 +79,11 @@ function applyRoute(routeParam) {
     }
     document.getElementById('view-title').innerText = titleText;
 
+    // Ao entrar na aba Atividade Física, atualiza sempre a data automaticamente para HOJE
+    if (activeRoute === 'atv_fisica' && typeof window.resetAtvDateToToday === 'function') {
+        window.resetAtvDateToToday(true);
+    }
+
     renderAll(activeRoute);
 }
 
@@ -1412,9 +1417,15 @@ window.addEventListener('DOMContentLoaded', () => {
     setTimeout(refreshIcons, 1000);
 
     autoPullFromGist(false);
-    window.addEventListener('focus', () => autoPullFromGist(false));
+    const onAppWake = () => {
+        if (typeof window.resetAtvDateToToday === 'function' && window.resetAtvDateToToday(false)) {
+            if (typeof renderAtvFisicaInteractiveView === 'function') renderAtvFisicaInteractiveView();
+        }
+        autoPullFromGist(false);
+    };
+    window.addEventListener('focus', onAppWake);
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') autoPullFromGist(false);
+        if (document.visibilityState === 'visible') onAppWake();
     });
 });
 
