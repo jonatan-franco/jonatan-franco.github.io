@@ -713,7 +713,7 @@
                 </div>
             </div>
 
-            <!-- Linha 3: Recordes Pessoais (PRs), 1RM Estimado e Progressão por Exercício -->
+            <!-- Linha 3: Recordes Pessoais (PRs), 1RM Estimado e Progressão por Exercício (Colapsável + Filtros + Ver Mais) -->
             <div class="bg-white border border-zinc-200 rounded-3xl overflow-hidden shadow-sm">
                 <div class="p-6 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -721,24 +721,71 @@
                         <h3 class="text-base font-bold text-zinc-900 mt-0.5">Tabela Analítica de Força por Exercício</h3>
                         <p class="text-xs text-zinc-500 mt-0.5">Comparativo entre primeira carga registrada, carga atual, recorde pessoal (PR) e 1RM estimado (Epley).</p>
                     </div>
-                    <span id="metrics-prs-count-badge" class="text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-700 self-start sm:self-auto">0 exercícios</span>
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                        <span id="metrics-prs-count-badge" class="text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-700">0 exercícios</span>
+                        <button type="button" id="btn-metrics-prs-collapse" onclick="toggleMetricsPrsCollapse()" class="px-3.5 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold inline-flex items-center gap-1.5 transition" title="Colapsar ou expandir a tabela">
+                            <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                            <span>Recolher</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-zinc-200 text-[11px] font-mono uppercase text-zinc-400 bg-zinc-50/70">
-                                <th class="py-3.5 px-5">Exercício</th>
-                                <th class="py-3.5 px-3 text-center">Grupo Muscular</th>
-                                <th class="py-3.5 px-3 text-center">Sessões</th>
-                                <th class="py-3.5 px-3 text-center">Carga Inicial → Atual</th>
-                                <th class="py-3.5 px-3 text-center" title="Variação percentual comparando a 1ª carga registrada (base) com a carga atual">Evolução (vs. 1º Reg.)</th>
-                                <th class="py-3.5 px-3 text-center">PR Carga Máx.</th>
-                                <th class="py-3.5 px-3 text-center" title="Fórmula de Epley: Carga × (1 + Reps / 30)">1RM Estimado (Epley)</th>
-                                <th class="py-3.5 px-5 text-right">PR Volume (Sessão)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="metrics-prs-tbody" class="divide-y divide-zinc-200 text-sm"></tbody>
-                    </table>
+
+                <div id="metrics-prs-body-wrap">
+                    <!-- Barra de Filtros: Atividade e Grupo Muscular -->
+                    <div class="px-6 py-3.5 bg-zinc-50/70 border-b border-zinc-100 flex flex-wrap items-center gap-2.5">
+                        <div class="flex items-center gap-2">
+                            <label for="metrics-prs-filter-activity" class="text-[11px] font-mono uppercase font-bold text-zinc-500">Atividade:</label>
+                            <select id="metrics-prs-filter-activity" onchange="onMetricsPrsFilterChange()" class="bg-white border border-zinc-200 rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-800 focus:border-black transition">
+                                <option value="all">Todas as atividades</option>
+                                <option value="upper">Upper (A + B)</option>
+                                <option value="lower">Lower (A + B)</option>
+                                <option value="fullbody">Full Body (A + B + C)</option>
+                                <option value="upper_a">Upper A</option>
+                                <option value="lower_a">Lower A</option>
+                                <option value="upper_b">Upper B</option>
+                                <option value="lower_b">Lower B</option>
+                                <option value="fullbody_a">Full Body A</option>
+                                <option value="fullbody_b">Full Body B</option>
+                                <option value="fullbody_c">Full Body C</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <label for="metrics-prs-filter-muscle" class="text-[11px] font-mono uppercase font-bold text-zinc-500">Grupo Muscular:</label>
+                            <select id="metrics-prs-filter-muscle" onchange="onMetricsPrsFilterChange()" class="bg-white border border-zinc-200 rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-800 focus:border-black transition">
+                                <option value="all">Todos os grupos</option>
+                            </select>
+                        </div>
+
+                        <button type="button" id="btn-metrics-prs-clear-filters" onclick="clearMetricsPrsFilters()" class="hidden px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                            ✕ Limpar filtros
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-zinc-200 text-[11px] font-mono uppercase text-zinc-400 bg-zinc-50/70">
+                                    <th class="py-3.5 px-5">Exercício</th>
+                                    <th class="py-3.5 px-3 text-center">Grupo Muscular</th>
+                                    <th class="py-3.5 px-3 text-center">Sessões</th>
+                                    <th class="py-3.5 px-3 text-center">Carga Inicial → Atual</th>
+                                    <th class="py-3.5 px-3 text-center" title="Variação percentual comparando a 1ª carga registrada (base) com a carga atual">Evolução (vs. 1º Reg.)</th>
+                                    <th class="py-3.5 px-3 text-center">PR Carga Máx.</th>
+                                    <th class="py-3.5 px-3 text-center" title="Fórmula de Epley: Carga × (1 + Reps / 30)">1RM Estimado (Epley)</th>
+                                    <th class="py-3.5 px-5 text-right">PR Volume (Sessão)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="metrics-prs-tbody" class="divide-y divide-zinc-200 text-sm"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Rodapé Ver Mais / Ver Menos -->
+                    <div id="metrics-prs-showmore-bar" class="hidden px-6 py-3.5 bg-zinc-50/60 border-t border-zinc-100 flex items-center justify-center">
+                        <button type="button" id="btn-metrics-prs-showmore" onclick="toggleMetricsPrsShowAll()" class="px-5 py-2 rounded-full bg-white hover:bg-zinc-900 hover:text-white text-zinc-800 border border-zinc-200 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5">
+                            <span>Ver mais</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>

@@ -978,11 +978,13 @@ function calcAdvancedAnalytics() {
             // Fórmula de Epley para 1RM: w * (1 + reps / 30)
             const epley1RM = w * (1 + Math.min(reps, 20) / 30);
 
+            const itemPlanId = resolveLogGroupPlanId(item);
             if (!prMap.has(exName)) {
                 prMap.set(exName, {
                     name: exName,
                     muscleCategory: muscleCat,
                     muscleGroup: muscleCat,
+                    planIds: new Set(itemPlanId ? [itemPlanId] : []),
                     sessions: 0,
                     sessionsCount: 0,
                     firstDate: dateIso,
@@ -1000,6 +1002,10 @@ function calcAdvancedAnalytics() {
             }
 
             const rec = prMap.get(exName);
+            if (itemPlanId) {
+                if (!rec.planIds) rec.planIds = new Set();
+                rec.planIds.add(itemPlanId);
+            }
             rec.sessions += 1;
             rec.sessionsCount = rec.sessions;
             rec.lastDate = dateIso;
@@ -1065,6 +1071,7 @@ function calcAdvancedAnalytics() {
                             name: cleanName,
                             muscleCategory: muscleCat,
                             muscleGroup: muscleCat,
+                            planIds: new Set(w.planId ? [w.planId] : []),
                             sessions: loadW > 0 ? 1 : 0,
                             sessionsCount: loadW > 0 ? 1 : 0,
                             firstDate: refDate,
@@ -1079,9 +1086,14 @@ function calcAdvancedAnalytics() {
                             maxVolume: vol,
                             maxVolumeDate: refDate
                         });
-                    } else if (loadW > 0) {
+                    } else {
                         const rec = prMap.get(cleanName);
-                        if (epley1RM > rec.best1RM) rec.best1RM = epley1RM;
+                        if (w.planId) {
+                            if (!rec.planIds) rec.planIds = new Set();
+                            rec.planIds.add(w.planId);
+                        }
+                        if (loadW > 0) {
+                            if (epley1RM > rec.best1RM) rec.best1RM = epley1RM;
                         if (loadW > rec.maxWeight) {
                             rec.maxWeight = loadW;
                             rec.maxWeightDate = refDate;
@@ -1091,12 +1103,23 @@ function calcAdvancedAnalytics() {
                             rec.maxSessionVolume = vol;
                             rec.maxVolumeDate = refDate;
                         }
+                        }
                     }
                 });
 
                 // 2. Se o próprio card teve sua carga/parâmetros editados e o exercício principal ainda não está no prMap
                 const mainName = String(card.name || '').trim();
                 const cardLoad = parseFloat(card.load) || 0;
+                // Associa planId do catálogo também a exercícios já existentes no prMap
+                [mainName, ...(Array.isArray(card.variations) ? card.variations : [])].forEach(catExName => {
+                    const cn = String(catExName || '').trim();
+                    if (cn && prMap.has(cn) && w.planId) {
+                        const rec = prMap.get(cn);
+                        if (!rec.planIds) rec.planIds = new Set();
+                        rec.planIds.add(w.planId);
+                    }
+                });
+
                 if (mainName && cardLoad > 0 && !prMap.has(mainName)) {
                     const setsN = parseInt(card.sets, 10) || 3;
                     const repsN = parseRepsHelper(card.reps || '10');
@@ -1106,6 +1129,7 @@ function calcAdvancedAnalytics() {
                         name: mainName,
                         muscleCategory: muscleCat,
                         muscleGroup: muscleCat,
+                        planIds: new Set(w.planId ? [w.planId] : []),
                         sessions: 1,
                         sessionsCount: 1,
                         firstDate: todayIsoStr,
@@ -1127,7 +1151,8 @@ function calcAdvancedAnalytics() {
 
     const exercisePRs = Array.from(prMap.values()).map(r => {
         const progressionPct = r.firstWeight > 0 ? ((r.lastWeight - r.firstWeight) / r.firstWeight) * 100 : 0;
-        return { ...r, progressionPct };
+        const planIds = r.planIds ? Array.from(r.planIds) : [];
+        return { ...r, planIds, progressionPct };
     }).sort((a, b) => b.best1RM - a.best1RM);
 
     // Converte muscleBalanceObj em array ordenado de grupos com séries > 0

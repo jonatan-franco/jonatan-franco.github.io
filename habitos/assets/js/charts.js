@@ -4,6 +4,41 @@ let metricsCircadianChartInstance = null;
 let metricsMuscleMode = 'sets'; // 'sets' | 'volume'
 let metricsCorrScope = 'all';   // 'all' | 'type' | 'muscle' | 'exercise'
 let metricsCorrTarget = '';
+let metricsPrsCollapsed = false;
+let metricsPrsShowAll = false;
+let metricsPrsFilterActivity = 'all';
+let metricsPrsFilterMuscle = 'all';
+const METRICS_PRS_DEFAULT_LIMIT = 5;
+
+window.toggleMetricsPrsCollapse = function() {
+    metricsPrsCollapsed = !metricsPrsCollapsed;
+    renderMetricsView();
+};
+
+window.toggleMetricsPrsShowAll = function() {
+    metricsPrsShowAll = !metricsPrsShowAll;
+    renderMetricsView();
+};
+
+window.onMetricsPrsFilterChange = function() {
+    const actSel = document.getElementById('metrics-prs-filter-activity');
+    const musSel = document.getElementById('metrics-prs-filter-muscle');
+    metricsPrsFilterActivity = actSel ? actSel.value : 'all';
+    metricsPrsFilterMuscle = musSel ? musSel.value : 'all';
+    metricsPrsShowAll = false;
+    renderMetricsView();
+};
+
+window.clearMetricsPrsFilters = function() {
+    metricsPrsFilterActivity = 'all';
+    metricsPrsFilterMuscle = 'all';
+    metricsPrsShowAll = false;
+    const actSel = document.getElementById('metrics-prs-filter-activity');
+    const musSel = document.getElementById('metrics-prs-filter-muscle');
+    if (actSel) actSel.value = 'all';
+    if (musSel) musSel.value = 'all';
+    renderMetricsView();
+};
 
 function hexToRgba(hex, alpha) {
     const clean = hex.replace('#', '');
@@ -532,12 +567,91 @@ function renderMetricsView() {
         }
     }
 
-    // 5. Tabela de Recordes Pessoais (PRs), 1RM Estimado e Progressão
+    // 5. Tabela de Recordes Pessoais (PRs), 1RM Estimado e Progressão (Colapsável + Filtros + Ver Mais)
     const tbody = document.getElementById('metrics-prs-tbody');
     const countBadge = document.getElementById('metrics-prs-count-badge');
-    if (countBadge) {
-        countBadge.textContent = `${data.exercisePRs.length} ${data.exercisePRs.length === 1 ? 'exercício' : 'exercícios'}`;
+    const bodyWrap = document.getElementById('metrics-prs-body-wrap');
+    const collapseBtn = document.getElementById('btn-metrics-prs-collapse');
+    const actFilterEl = document.getElementById('metrics-prs-filter-activity');
+    const musFilterEl = document.getElementById('metrics-prs-filter-muscle');
+    const clearBtnEl = document.getElementById('btn-metrics-prs-clear-filters');
+    const showMoreBar = document.getElementById('metrics-prs-showmore-bar');
+    const showMoreBtn = document.getElementById('btn-metrics-prs-showmore');
+
+    if (bodyWrap) {
+        bodyWrap.classList.toggle('hidden', metricsPrsCollapsed);
     }
+    if (collapseBtn) {
+        collapseBtn.innerHTML = metricsPrsCollapsed
+            ? `<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i><span>Expandir</span>`
+            : `<i data-lucide="chevron-up" class="w-3.5 h-3.5"></i><span>Recolher</span>`;
+    }
+
+    // Popula dinamicamente as opções de Grupo Muscular disponíveis
+    if (musFilterEl) {
+        const muscleSet = new Set(
+            data.exercisePRs.map(e => e.muscleGroup).filter(Boolean)
+        );
+        const musclesSorted = Array.from(muscleSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        const prevMus = metricsPrsFilterMuscle || 'all';
+        musFilterEl.innerHTML = `<option value="all">Todos os grupos</option>` +
+            musclesSorted.map(m => `<option value="${m.replace(/"/g, '&quot;')}" ${m === prevMus ? 'selected' : ''}>${m}</option>`).join('');
+        if (prevMus !== 'all' && !musclesSorted.includes(prevMus)) {
+            metricsPrsFilterMuscle = 'all';
+            musFilterEl.value = 'all';
+        }
+    }
+    if (actFilterEl && actFilterEl.value !== metricsPrsFilterActivity) {
+        actFilterEl.value = metricsPrsFilterActivity;
+    }
+
+    const hasActivePrFilters = metricsPrsFilterActivity !== 'all' || metricsPrsFilterMuscle !== 'all';
+    if (clearBtnEl) {
+        clearBtnEl.classList.toggle('hidden', !hasActivePrFilters);
+    }
+
+    const filteredPRs = data.exercisePRs.filter(ex => {
+        if (metricsPrsFilterMuscle !== 'all' && ex.muscleGroup !== metricsPrsFilterMuscle) {
+            return false;
+        }
+        if (metricsPrsFilterActivity !== 'all') {
+            const pids = Array.isArray(ex.planIds) ? ex.planIds : [];
+            if (metricsPrsFilterActivity === 'upper') {
+                const isUp = pids.includes('upper_a') || pids.includes('upper_b') || ['Peitoral', 'Costas', 'Ombros', 'Bíceps', 'Tríceps'].includes(ex.muscleGroup);
+                if (!isUp) return false;
+            } else if (metricsPrsFilterActivity === 'lower') {
+                const isLow = pids.includes('lower_a') || pids.includes('lower_b') || ['Quadríceps', 'Posterior / Glúteos', 'Panturrilhas'].includes(ex.muscleGroup);
+                if (!isLow) return false;
+            } else if (metricsPrsFilterActivity === 'fullbody') {
+                if (!pids.some(p => p.startsWith('fullbody_'))) return false;
+            } else {
+                if (!pids.includes(metricsPrsFilterActivity)) return false;
+            }
+        }
+        return true;
+    });
+
+    const visiblePRs = metricsPrsShowAll ? filteredPRs : filteredPRs.slice(0, METRICS_PRS_DEFAULT_LIMIT);
+    const hiddenCount = Math.max(0, filteredPRs.length - visiblePRs.length);
+
+    if (countBadge) {
+        if (hasActivePrFilters) {
+            countBadge.textContent = `${filteredPRs.length} de ${data.exercisePRs.length} exercícios`;
+        } else {
+            countBadge.textContent = `${data.exercisePRs.length} ${data.exercisePRs.length === 1 ? 'exercício' : 'exercícios'}`;
+        }
+    }
+
+    if (showMoreBar && showMoreBtn) {
+        const needsToggle = filteredPRs.length > METRICS_PRS_DEFAULT_LIMIT;
+        showMoreBar.classList.toggle('hidden', !needsToggle);
+        if (needsToggle) {
+            showMoreBtn.innerHTML = metricsPrsShowAll
+                ? `<i data-lucide="chevron-up" class="w-3.5 h-3.5"></i><span>Ver menos (mostrar top ${METRICS_PRS_DEFAULT_LIMIT})</span>`
+                : `<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i><span>Ver mais (+${hiddenCount} ${hiddenCount === 1 ? 'exercício' : 'exercícios'})</span>`;
+        }
+    }
+
     if (tbody) {
         tbody.innerHTML = '';
         if (data.exercisePRs.length === 0) {
@@ -548,8 +662,16 @@ function renderMetricsView() {
                     </td>
                 </tr>
             `;
+        } else if (filteredPRs.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="py-10 px-6 text-center text-xs text-zinc-400">
+                        Nenhum exercício encontrado com os filtros selecionados. <button type="button" onclick="clearMetricsPrsFilters()" class="underline font-semibold text-zinc-700 hover:text-black ml-1">Limpar filtros</button>
+                    </td>
+                </tr>
+            `;
         } else {
-            data.exercisePRs.forEach(ex => {
+            visiblePRs.forEach(ex => {
                 const firstFmt = ex.firstWeight.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 const currFmt = ex.currentWeight.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 const maxWFmt = ex.maxWeight.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
