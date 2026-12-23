@@ -42,12 +42,12 @@ function buildAvatarEmoji(roleId, tone) {
     return applySkinToneToEmoji(role.emoji, tk);
 }
 
-/* Fase da semana:
- *   Seg, Ter, Qua → "iniciar a semana"
- *   Qui, Sex, Sáb, Dom → "finalizar a semana" */
+/* Fase da semana (Dom..Sáb):
+ *   Dom, Seg, Ter, Qua → "iniciar a semana"
+ *   Qui, Sex, Sáb → "finalizar a semana" */
 function getWeekPhaseAction() {
     const dow = new Date().getDay();
-    if (dow >= 1 && dow <= 3) return 'iniciar';
+    if (dow >= 0 && dow <= 3) return 'iniciar';
     return 'finalizar';
 }
 
@@ -150,14 +150,14 @@ window.openProfileModal = function (opts = {}) {
     updateAvatarPreview();
 
     const closeBtn = document.getElementById('profile-modal-close-btn');
-    if (closeBtn) closeBtn.style.display = isFirstRunModal ? 'none' : '';
+    if (closeBtn) closeBtn.style.display = '';
 
     m.classList.remove('hidden');
     m.classList.add('flex');
 };
 
 window.closeProfileModal = function () {
-    if (isFirstRunModal) return;
+    isFirstRunModal = false;
     const m = document.getElementById('profile-modal');
     if (!m) return;
     m.classList.add('hidden');

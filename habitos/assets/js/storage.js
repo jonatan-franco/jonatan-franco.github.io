@@ -60,8 +60,19 @@ function getCurrentWeekDays() {
     });
 }
 
-const weekDays = getCurrentWeekDays();
-const todayIndex = weekDays.findIndex(d => d.isToday);
+let weekDays = getCurrentWeekDays();
+let todayIndex = weekDays.findIndex(d => d.isToday);
+
+window.refreshCurrentWeekDaysIfNeeded = function() {
+    const todayStr = formatLocalISO(new Date());
+    const curTodayObj = weekDays[todayIndex];
+    if (!curTodayObj || curTodayObj.iso !== todayStr) {
+        weekDays = getCurrentWeekDays();
+        todayIndex = weekDays.findIndex(d => d.isToday);
+        return true;
+    }
+    return false;
+};
 const STORAGE_KEY = 'habit_quant_pro_v10_sync';
 
 const defaultHabits = [
@@ -142,15 +153,7 @@ let sleepJournal = {};
 let syncTimeout = null;
 
 function loadData() {
-    if (!window.isRegisteredSyncUser() && !window.hasCloudSyncConfigured()) {
-        habits = JSON.parse(JSON.stringify(defaultHabits));
-        calendarEvents = [];
-        sleepJournal = {};
-        SafeStorage.removeItem('hq_atv_logs_v1');
-        SafeStorage.removeItem('hq_plan_seeded_v1');
-        SafeStorage.setItem(STORAGE_KEY, JSON.stringify({ habits, calendarEvents, timerConfig, sleepJournal }));
-        return;
-    }
+    // Sempre preserva os dados salvos localmente no dispositivo, mesmo sem GitHub Gist Sync configurado
     const raw = SafeStorage.getItem(STORAGE_KEY);
     if (raw) {
         try {
@@ -215,7 +218,7 @@ function buildGistPayload() {
 
     let workoutCatalogData = null;
     try {
-        const rawCat = SafeStorage.getItem('hq_workout_catalog_v2');
+        const rawCat = SafeStorage.getItem('hq_workout_catalog_v1') || SafeStorage.getItem('hq_workout_catalog_v2');
         if (rawCat) workoutCatalogData = JSON.parse(rawCat);
     } catch (e) { workoutCatalogData = null; }
 
@@ -311,8 +314,8 @@ async function autoPullFromGist(forceManual = false) {
                 SafeStorage.setItem('hq_streak_config_v1', JSON.stringify(content.streakConfig));
             }
             if (content.workoutCatalog && typeof content.workoutCatalog === 'object') {
-                SafeStorage.setItem('hq_workout_catalog_v2', JSON.stringify(content.workoutCatalog));
-                if (typeof loadWorkoutCatalogCustomizations === 'function') loadWorkoutCatalogCustomizations();
+                SafeStorage.setItem('hq_workout_catalog_v1', JSON.stringify(content.workoutCatalog));
+                if (typeof loadWorkoutCatalogCustomizations === 'function') loadWorkoutCatalogCustomizations(true);
             }
             if (content.updatedAt) {
                 SafeStorage.setItem('hq_last_mutation_at', String(content.updatedAt));

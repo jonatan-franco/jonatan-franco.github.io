@@ -148,6 +148,25 @@ html[data-theme="dark"] main select {
     border-color: #3f3f46 !important;
     color: #f4f4f5 !important;
 }
+/* Cards KPI pastel do Dashboard no Modo Escuro (contraste legível) */
+html[data-theme="dark"] main .bg-\[\#e0e7ff\] {
+    background-color: #1e1b4b !important;
+    border: 1px solid #3730a3;
+}
+html[data-theme="dark"] main .bg-\[\#fce7f3\] {
+    background-color: #3b0724 !important;
+    border: 1px solid #831843;
+}
+html[data-theme="dark"] main .bg-\[\#ffedd5\] {
+    background-color: #431407 !important;
+    border: 1px solid #9a3412;
+}
+html[data-theme="dark"] main .text-zinc-950 {
+    color: #ffffff !important;
+}
+html[data-theme="dark"] main .border-black\/10 {
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
 html[data-theme="dark"] #settings-modal > div,
 html[data-theme="dark"] #sleep-journal-modal > div,
 html[data-theme="dark"] #profile-modal > div,
@@ -155,9 +174,36 @@ html[data-theme="dark"] #habit-modal > div,
 html[data-theme="dark"] #event-modal > div,
 html[data-theme="dark"] #cloud-modal > div,
 html[data-theme="dark"] #atv-edit-log-modal > div,
-html[data-theme="dark"] #dash-load-zoom-modal > div {
+html[data-theme="dark"] #dash-load-zoom-modal > div,
+html[data-theme="dark"] #streak-config-modal > div,
+html[data-theme="dark"] #atv-card-config-modal > div {
     background-color: #18181b !important;
     border-color: #27272a !important;
+    color: #f4f4f5 !important;
+}
+html[data-theme="dark"] #settings-modal .bg-zinc-50,
+html[data-theme="dark"] #streak-config-modal .bg-zinc-50,
+html[data-theme="dark"] #atv-card-config-modal .bg-zinc-50,
+html[data-theme="dark"] #cloud-modal .bg-zinc-50,
+html[data-theme="dark"] #profile-modal .bg-zinc-50,
+html[data-theme="dark"] #atv-edit-log-modal .bg-zinc-50,
+html[data-theme="dark"] #streak-config-modal .bg-white,
+html[data-theme="dark"] #atv-card-config-modal .bg-white,
+html[data-theme="dark"] #settings-modal .bg-white {
+    background-color: #27272a !important;
+    border-color: #3f3f46 !important;
+}
+html[data-theme="dark"] #streak-config-modal input,
+html[data-theme="dark"] #streak-config-modal select,
+html[data-theme="dark"] #atv-card-config-modal input,
+html[data-theme="dark"] #atv-card-config-modal select,
+html[data-theme="dark"] #cloud-modal input,
+html[data-theme="dark"] #profile-modal input,
+html[data-theme="dark"] #profile-modal select,
+html[data-theme="dark"] #atv-edit-log-modal input,
+html[data-theme="dark"] #atv-edit-log-modal select {
+    background-color: #27272a !important;
+    border-color: #3f3f46 !important;
     color: #f4f4f5 !important;
 }
 html[data-theme="dark"] #settings-modal .text-zinc-900,
@@ -167,7 +213,13 @@ html[data-theme="dark"] #habit-modal .text-zinc-900,
 html[data-theme="dark"] #event-modal .text-zinc-900,
 html[data-theme="dark"] #cloud-modal .text-zinc-900,
 html[data-theme="dark"] #atv-edit-log-modal .text-zinc-900,
-html[data-theme="dark"] #dash-load-zoom-modal .text-zinc-900 {
+html[data-theme="dark"] #dash-load-zoom-modal .text-zinc-900,
+html[data-theme="dark"] #streak-config-modal .text-zinc-900,
+html[data-theme="dark"] #streak-config-modal .text-zinc-800,
+html[data-theme="dark"] #streak-config-modal .text-zinc-700,
+html[data-theme="dark"] #atv-card-config-modal .text-zinc-900,
+html[data-theme="dark"] #atv-card-config-modal .text-zinc-800,
+html[data-theme="dark"] #atv-card-config-modal .text-zinc-700 {
     color: #f4f4f5 !important;
 }
 html[data-theme="dark"] ::-webkit-scrollbar-track { background: #18181b; }

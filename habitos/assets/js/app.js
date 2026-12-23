@@ -66,10 +66,17 @@ function applyRoute(routeParam) {
         const mBtn = document.querySelector(`[data-mobile-route="${r}"]`);
         if (mBtn) {
             mBtn.className = r === activeRoute
-                ? "mobile-nav-item flex flex-col items-center py-1.5 px-3 rounded-full text-[11px] font-semibold bg-white text-black"
-                : "mobile-nav-item flex flex-col items-center py-1.5 px-3 rounded-full text-[11px] font-medium text-zinc-400";
+                ? "mobile-nav-item flex flex-col items-center py-1.5 px-3 rounded-full text-[11px] font-semibold bg-white text-black transition"
+                : "mobile-nav-item flex flex-col items-center py-1.5 px-3 rounded-full text-[11px] font-medium text-zinc-400 transition";
         }
     });
+    const moreBtn = document.getElementById('mobile-nav-more-btn');
+    if (moreBtn) {
+        const isMoreRoute = ['timer', 'calendar', 'sobre'].includes(activeRoute);
+        moreBtn.className = isMoreRoute
+            ? "mobile-nav-item flex flex-col items-center py-1.5 px-3 rounded-full text-[11px] font-semibold bg-white text-black transition"
+            : "mobile-nav-item flex flex-col items-center py-1.5 px-3 rounded-full text-[11px] font-medium text-zinc-400 transition";
+    }
 
     const cfg = ROUTE_CONFIG[activeRoute];
     document.getElementById('header-eyebrow').innerText = cfg.eyebrow;
@@ -1001,7 +1008,9 @@ window.deleteCalEvent = function(evId) {
 
 function renderCalendarView() {
     const headerGrid = document.getElementById('calendar-header-grid');
-    let hHTML = `<div class="p-3 text-center text-[10px] font-mono text-zinc-400 border-r border-zinc-200">GMT-3</div>`;
+    const tzOffsetH = Math.round(-new Date().getTimezoneOffset() / 60);
+    const tzLabel = `GMT${tzOffsetH >= 0 ? '+' : ''}${tzOffsetH}`;
+    let hHTML = `<div class="p-3 text-center text-[10px] font-mono text-zinc-400 border-r border-zinc-200">${tzLabel}</div>`;
     weekDays.forEach(d => {
         hHTML += `<div class="p-3 text-center border-r border-zinc-200 ${d.isToday ? 'bg-[#b9f6ca] text-zinc-950 font-bold' : 'text-zinc-600'}"><div class="text-xs uppercase">${d.shortName}</div><div class="text-[11px] font-mono opacity-75">${d.dateNum}</div></div>`;
     });
@@ -1231,19 +1240,141 @@ window.pullFromGist = async function() {
 };
 
 window.exportToCSV = function() {
-    let csv = "data:text/csv;charset=utf-8,habit_id,habit_name,category,target_hours_week,total_hours_week,mean_hours_day,sd_hours_week,freq_pct,sensitivity_deriv,rvs_rho,beta_w,day_of_week,date_iso,completed,hours_day\n";
-    habits.forEach(h => {
-        const m = calcHabitMetrics(h), cleanName = `"${h.name.replace(/"/g, '""')}"`;
-        const rvsVal = (m.rvs !== null && m.rvs !== undefined && !isNaN(m.rvs)) ? m.rvs.toFixed(3) : '';
-        const betaWVal = (m.betaW !== null && m.betaW !== undefined && !isNaN(m.betaW)) ? m.betaW.toFixed(3) : '';
-        weekDays.forEach((day, dIdx) => {
-            csv += `${h.id},${cleanName},${h.category},${h.targetHours},${m.totalHours.toFixed(2)},${m.meanHours.toFixed(2)},${m.sdHours.toFixed(2)},${m.freqPct.toFixed(1)},${m.sensitivityDerivative.toFixed(2)},${rvsVal},${betaWVal},${day.shortName},${day.iso},${h.checks[dIdx] ? 1 : 0},${h.dailyHours[dIdx] || 0}\n`;
+    const q = v => `"${String(v === undefined || v === null ? '' : v).replace(/"/g, '""')}"`;
+    const rows = [
+        ['tipo', 'data_iso', 'treino_ou_categoria', 'exercicio', 'grupo_muscular', 'series', 'reps_ou_duracao', 'carga_ou_vel', 'unidade', 'deitou', 'dormiu', 'acordou', 'levantou', 'horas_dormidas', 'eficiencia_pct', 'observacoes'].join(',')
+    ];
+
+    // 1. Histórico completo de Atividade Física (atvLogs)
+    let logs = {};
+    try {
+        const raw = SafeStorage.getItem('hq_atv_logs_v1');
+        if (raw) logs = JSON.parse(raw) || {};
+        else if (typeof atvLogs !== 'undefined') logs = atvLogs || {};
+    } catch (e) { logs = {}; }
+
+    Object.keys(logs).sort().forEach(dateIso => {
+        const list = Array.isArray(logs[dateIso]) ? logs[dateIso] : [];
+        list.forEach(item => {
+            if (!item) return;
+            rows.push([
+                'atv_fisica',
+                dateIso,
+                q(item.planId || 'atv_fisica'),
+                q(item.exerciseName || ''),
+                q(item.muscle || ''),
+                item.sets || '',
+                q(item.reps || item.timerDuration || ''),
+                item.weight !== undefined ? Number(item.weight).toFixed(2) : '',
+                q(item.unit || 'kg'),
+                '', '', '', '', '', '',
+                q(item.notes || '')
+            ].join(','));
         });
     });
-    const link = document.createElement("a");
-    link.href = encodeURI(csv);
-    link.download = `habitquant_${weekDays[0].iso}.csv`;
+
+    // 2. Histórico completo do Diário do Sono (sleepJournal)
+    Object.keys(sleepJournal || {}).sort().forEach(dateIso => {
+        const e = sleepJournal[dateIso];
+        if (!e || !e.bed || e.bed === '—') return;
+        const calc = calcSleepJournalEntry(e);
+        rows.push([
+            'sono',
+            dateIso,
+            'sono',
+            'Diário do Sono',
+            'Sono',
+            '', '', '', 'h',
+            q(e.bed || ''),
+            q(e.slept || ''),
+            q(e.wake || ''),
+            q(e.getup || ''),
+            calc.sleptH > 0 ? calc.sleptH.toFixed(2) : '',
+            calc.eff > 0 ? Math.round(calc.eff) : '',
+            ''
+        ].join(','));
+    });
+
+    const csvContent = '\uFEFF' + rows.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `haqt_historico_completo_${formatLocalISO(new Date())}.csv`;
     link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+window.exportBackupJSON = function() {
+    const payload = typeof buildGistPayload === 'function'
+        ? buildGistPayload()
+        : { updatedAt: Date.now(), habits, calendarEvents, timerConfig, sleepJournal };
+    payload.haqtVersion = '1.0';
+    payload.siteSettings = (() => {
+        try { return JSON.parse(SafeStorage.getItem('hq_site_settings_v1') || 'null'); } catch (e) { return null; }
+    })();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `haqt_backup_${formatLocalISO(new Date())}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+window.triggerImportBackupJSON = function() {
+    const inp = document.getElementById('haqt-import-backup-input');
+    if (inp) {
+        inp.value = '';
+        inp.click();
+    }
+};
+
+window.handleImportBackupJSON = function(ev) {
+    const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const content = JSON.parse(String(reader.result || '{}'));
+            if (!content || typeof content !== 'object' || (!content.habits && !content.atvLogs && !content.sleepJournal)) {
+                alert('Arquivo inválido. Selecione um backup .json gerado pelo HaQt.');
+                return;
+            }
+            if (!confirm('Restaurar este backup? Seus registros locais atuais serão substituídos pelos dados do arquivo.')) {
+                return;
+            }
+            if (Array.isArray(content.habits) && content.habits.length > 0) habits = content.habits;
+            if (Array.isArray(content.calendarEvents)) calendarEvents = content.calendarEvents;
+            if (content.timerConfig && typeof content.timerConfig === 'object') timerConfig = { ...timerConfig, ...content.timerConfig };
+            if (content.sleepJournal && typeof content.sleepJournal === 'object') sleepJournal = content.sleepJournal;
+            if (content.atvLogs && typeof content.atvLogs === 'object') {
+                SafeStorage.setItem('hq_atv_logs_v1', JSON.stringify(content.atvLogs));
+                if (typeof loadAtvLogs === 'function') loadAtvLogs();
+            }
+            if (content.profile && typeof content.profile === 'object') {
+                SafeStorage.setItem('hq_profile_v1', JSON.stringify(content.profile));
+                if (typeof window.loadProfile === 'function') window.loadProfile();
+            }
+            if (content.streakConfig && typeof content.streakConfig === 'object') {
+                SafeStorage.setItem('hq_streak_config_v1', JSON.stringify(content.streakConfig));
+            }
+            if (content.workoutCatalog && typeof content.workoutCatalog === 'object') {
+                SafeStorage.setItem('hq_workout_catalog_v1', JSON.stringify(content.workoutCatalog));
+                if (typeof loadWorkoutCatalogCustomizations === 'function') loadWorkoutCatalogCustomizations(true);
+            }
+            if (content.siteSettings && typeof content.siteSettings === 'object') {
+                SafeStorage.setItem('hq_site_settings_v1', JSON.stringify(content.siteSettings));
+                if (typeof loadSiteSettings === 'function') loadSiteSettings();
+            }
+            applyDataMigrations();
+            saveData();
+            alert('✅ Backup restaurado com sucesso!');
+        } catch (e) {
+            alert('❌ Não foi possível ler o arquivo de backup. Verifique se é um JSON válido do HaQt.');
+        }
+    };
+    reader.readAsText(file, 'utf-8');
 };
 
 window.exportCalendarICS = function() {
@@ -1252,10 +1383,13 @@ window.exportCalendarICS = function() {
     calendarEvents.forEach(ev => {
         const habit = habits.find(h => h.id === ev.habitId);
         if (!habit) return;
-        const start = new Date(weekDays[ev.dayIndex].rawDate);
+        const cat = CATEGORIES[habit.category] || CATEGORIES.atv_fisica;
+        const dayObj = weekDays[ev.dayIndex];
+        if (!dayObj || !dayObj.rawDate) return;
+        const start = new Date(dayObj.rawDate);
         start.setHours(ev.startHour, 0, 0, 0);
         const end = new Date(start.getTime() + ev.duration * 3600 * 1000);
-        ics += `BEGIN:VEVENT\nSUMMARY:${CATEGORIES[habit.category].emoji} ${habit.name}\nDTSTART:${fmt(start)}\nDTEND:${fmt(end)}\nEND:VEVENT\n`;
+        ics += `BEGIN:VEVENT\nSUMMARY:${cat.emoji} ${habit.name}\nDTSTART:${fmt(start)}\nDTEND:${fmt(end)}\nEND:VEVENT\n`;
     });
     ics += "END:VCALENDAR";
     const link = document.createElement('a');
@@ -1265,13 +1399,20 @@ window.exportCalendarICS = function() {
 };
 
 window.resetAllData = function() {
-    if (confirm('Deseja zerar todos os dados?')) {
-        habits = [];
+    if (confirm('Deseja zerar todos os dados locais (treinos, sono, agenda e personalizações)?')) {
+        habits = JSON.parse(JSON.stringify(defaultHabits));
         calendarEvents = [];
         sleepJournal = {};
-        atvLogs = {};
+        if (typeof atvLogs !== 'undefined') atvLogs = {};
         SafeStorage.removeItem('hq_atv_logs_v1');
         SafeStorage.removeItem('hq_plan_seeded_v1');
+        SafeStorage.removeItem('hq_workout_catalog_v1');
+        SafeStorage.removeItem('hq_streak_config_v1');
+        SafeStorage.removeItem('hq_atv_ui_state_v2');
+        SafeStorage.removeItem('hq_user_bodyweight_kg');
+        if (typeof loadWorkoutCatalogCustomizations === 'function') {
+            loadWorkoutCatalogCustomizations(true);
+        }
         if (typeof ensureWorkoutPlanHabits === 'function') {
             ensureWorkoutPlanHabits();
         }
@@ -1289,7 +1430,6 @@ function renderAll(activeRoute) {
     if (current === 'dashboard' || current === '') renderDashboardCharts();
     if (current === 'metrics') {
         renderMetricsView();
-        renderSleepJournalView();
     }
     if (current === 'sono') {
         renderDedicatedSleepView();
@@ -1424,8 +1564,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
     autoPullFromGist(false);
     const onAppWake = () => {
-        if (typeof window.resetAtvDateToToday === 'function' && window.resetAtvDateToToday(false)) {
-            if (typeof renderAtvFisicaInteractiveView === 'function') renderAtvFisicaInteractiveView();
+        const weekRolled = typeof window.refreshCurrentWeekDaysIfNeeded === 'function' && window.refreshCurrentWeekDaysIfNeeded();
+        const atvRolled = typeof window.resetAtvDateToToday === 'function' && window.resetAtvDateToToday(false);
+        if (weekRolled || atvRolled) {
+            renderAll();
         }
         autoPullFromGist(false);
     };
@@ -1488,8 +1630,8 @@ window.updateSobreSleepSim = function() {
     const eff = tibMin > 0 ? (tstMin / tibMin) * 100 : 0;
 
     // Métricas longitudinais reais calculadas sobre os dados de sono da semana
-    const sleepHabit = (typeof state !== 'undefined' && state.habits)
-        ? state.habits.find(h => h.category === 'sono')
+    const sleepHabit = (typeof habits !== 'undefined' && Array.isArray(habits))
+        ? habits.find(h => h.category === 'sono')
         : null;
     let liveRvsData = null;
     if (sleepHabit && Array.isArray(sleepHabit.dailyHours) && Array.isArray(sleepHabit.bedtimeHours)) {
