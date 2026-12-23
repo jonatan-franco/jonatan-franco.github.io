@@ -52,6 +52,7 @@ function applyRoute(routeParam) {
     const hashRoute = (window.location.hash || '#dashboard').replace('#', '').trim();
     const activeRoute = ROUTE_CONFIG[routeParam] ? routeParam : (ROUTE_CONFIG[hashRoute] ? hashRoute : 'dashboard');
 
+    document.documentElement.removeAttribute('data-init-route');
     Object.keys(ROUTE_CONFIG).forEach(r => {
         const sec = document.getElementById('view-' + r);
         if (sec) sec.classList.toggle('hidden', r !== activeRoute);

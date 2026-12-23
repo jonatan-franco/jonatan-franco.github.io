@@ -503,27 +503,25 @@ function getMuscleEmoji(muscle) {
 }
 
 /* ------------------------------------------------------------------
- * Digitação natural de carga/velocidade (aceita inteiros e decimais com vírgula ou ponto)
- * Ex: Digitar 10 -> "10" | Digitar 12,5 ou 12.5 -> "12,5" | Digitar 125,75 -> "125,75"
+ * Máscara automática de carga/velocidade com vírgula em 2 casas decimais
+ * Ex: Digitar 234 -> 2,34 | Digitar 3000 -> 30,00 | Digitar 12550 -> 125,50
  * ------------------------------------------------------------------ */
 window.handleWeightInputMask = function(el) {
     if (!el) return;
-    let val = String(el.value || '').replace(/\./g, ',').replace(/[^0-9,]/g, '');
-    if (!val) {
+    let digits = String(el.value || '').replace(/\D/g, '');
+    if (digits.length > 5) digits = digits.slice(0, 5);
+    if (!digits || /^0+$/.test(digits)) {
         el.value = '';
         return;
     }
-    const firstCommaIdx = val.indexOf(',');
-    if (firstCommaIdx !== -1) {
-        let intPart = val.slice(0, firstCommaIdx).replace(/,/g, '');
-        let decPart = val.slice(firstCommaIdx + 1).replace(/,/g, '').slice(0, 2);
-        if (intPart.length > 4) intPart = intPart.slice(0, 4);
-        if (intPart === '') intPart = '0';
-        else intPart = intPart.replace(/^0+(?=\d)/, '');
-        el.value = `${intPart},${decPart}`;
+    if (digits.length === 1) {
+        el.value = '0,0' + digits;
+    } else if (digits.length === 2) {
+        el.value = '0,' + digits;
     } else {
-        let intPart = val.slice(0, 4).replace(/^0+(?=\d)/, '');
-        el.value = intPart;
+        const intPart = digits.slice(0, -2).replace(/^0+/, '') || '0';
+        const decPart = digits.slice(-2);
+        el.value = `${intPart},${decPart}`;
     }
 };
 
@@ -531,9 +529,8 @@ window.handleWeightInputBlur = function(el) {
     if (!el) return;
     const val = String(el.value || '').trim();
     if (!val) return;
-    if (val.endsWith(',')) {
-        el.value = val.slice(0, -1);
-    }
+    const num = getWeightNumericValue(val);
+    el.value = num > 0 ? formatWeightNumber(num) : '';
 };
 
 window.stepAtvCardWeight = function(cardIndex, delta) {
@@ -541,7 +538,7 @@ window.stepAtvCardWeight = function(cardIndex, delta) {
     if (!weightEl) return;
     const current = getWeightNumericValue(weightEl.value);
     const next = Math.max(0, parseFloat((current + delta).toFixed(2)));
-    weightEl.value = next > 0 ? String(next).replace('.', ',') : '';
+    weightEl.value = next > 0 ? formatWeightNumber(next) : '';
     window.onAtvCardFieldChange(cardIndex, false);
 };
 
@@ -3359,11 +3356,11 @@ function buildAtvAerobicPanelHTML() {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3 rounded-2xl border border-emerald-200/80">
             <div>
                 <label class="block text-[10px] uppercase font-bold text-emerald-700 mb-1">🏃 Vel. Corrida (km/h)</label>
-                <input type="text" id="atv-aero-speed" inputmode="decimal" oninput="handleWeightInputMask(this); onAtvAerobicInputChange()" value="${(ai.speedKmh || '').replace(/"/g, '&quot;')}" placeholder="Ex: 10,50" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center">
+                <input type="text" id="atv-aero-speed" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this); onAtvAerobicInputChange()" value="${(ai.speedKmh || '').replace(/"/g, '&quot;')}" placeholder="Ex: 10,50" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center">
             </div>
             <div>
                 <label class="block text-[10px] uppercase font-bold text-emerald-700 mb-1">🚶 Vel. Caminhada (km/h)</label>
-                <input type="text" id="atv-aero-walk-speed" inputmode="decimal" oninput="handleWeightInputMask(this); onAtvAerobicInputChange()" value="${(ai.walkSpeedKmh || '').replace(/"/g, '&quot;')}" placeholder="Ex: 5,50" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-indigo-600 text-center">
+                <input type="text" id="atv-aero-walk-speed" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this); onAtvAerobicInputChange()" value="${(ai.walkSpeedKmh || '').replace(/"/g, '&quot;')}" placeholder="Ex: 5,50" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-indigo-600 text-center">
             </div>
             <div class="sm:col-span-2">
                 <label class="block text-[10px] uppercase font-bold text-zinc-500 mb-1">Proporção do Intervalo (Corrida / Caminhada • Fator η = 0,96)</label>
@@ -3385,7 +3382,7 @@ function buildAtvAerobicPanelHTML() {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
                 <label class="block text-[10px] uppercase font-bold text-zinc-500 mb-1">Velocidade Média (km/h)</label>
-                <input type="text" id="atv-aero-speed" inputmode="decimal" oninput="handleWeightInputMask(this); onAtvAerobicInputChange()" value="${(ai.speedKmh || '').replace(/"/g, '&quot;')}" placeholder="Ex: 9,50" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center">
+                <input type="text" id="atv-aero-speed" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this); onAtvAerobicInputChange()" value="${(ai.speedKmh || '').replace(/"/g, '&quot;')}" placeholder="Ex: 9,50" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center">
             </div>
             <div>
                 <label class="block text-[10px] uppercase font-bold text-zinc-500 mb-1">Duração / Intervalo (min)</label>
@@ -3508,7 +3505,7 @@ function buildAtvAerobicPanelHTML() {
                     </div>
                 </div>
 
-                <form onsubmit="submitAtvAerobicSession(event)" class="bg-zinc-50 border border-zinc-200 rounded-3xl p-5 flex flex-col justify-between space-y-4">
+                <form autocomplete="off" onsubmit="submitAtvAerobicSession(event)" class="bg-zinc-50 border border-zinc-200 rounded-3xl p-5 flex flex-col justify-between space-y-4">
                     <div class="space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-sm font-bold text-zinc-900">Dados da Sessão (${aeroSelectedModality})</h4>
@@ -3697,13 +3694,13 @@ function renderAtvFisicaInteractiveView() {
                             <label id="atv-card-weight-label-${idx}" class="block text-[10px] uppercase font-bold text-zinc-400 mb-1">${inputLabelText}</label>
                             <div class="flex items-center gap-1">
                                 <button type="button" onclick="stepAtvCardWeight(${idx}, ${isCardio ? -0.5 : -2.5})" class="w-7 h-9 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-mono font-bold text-xs shrink-0 transition" title="${isCardio ? '-0,5 km/h' : '-2,5 kg'}">−</button>
-                                <input type="text" id="atv-card-weight-${idx}" inputmode="decimal" onfocus="this.select()" oninput="handleWeightInputMask(this); onAtvCardFieldChange(${idx}, false)" onblur="handleWeightInputBlur(this)" value="${weightValueToUse}" placeholder="${isCardio ? 'Ex: 9,5' : 'Ex: 20'}" class="w-full min-w-0 bg-zinc-50 border border-zinc-200 rounded-xl px-2 py-2 text-sm font-mono font-bold text-rose-600 text-center focus:bg-white focus:border-rose-500 transition">
+                                <input type="text" id="atv-card-weight-${idx}" name="hq_w_${currentWorkout.planId}_${idx}_nofill" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="this.select()" oninput="handleWeightInputMask(this); onAtvCardFieldChange(${idx}, false)" onblur="handleWeightInputBlur(this)" value="${weightValueToUse}" placeholder="${isCardio ? '0,00' : '0,00'}" class="w-full min-w-0 bg-zinc-50 border border-zinc-200 rounded-xl px-2 py-2 text-sm font-mono font-bold text-rose-600 text-center focus:bg-white focus:border-rose-500 transition">
                                 <button type="button" onclick="stepAtvCardWeight(${idx}, ${isCardio ? 0.5 : 2.5})" class="w-7 h-9 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-mono font-bold text-xs shrink-0 transition" title="${isCardio ? '+0,5 km/h' : '+2,5 kg'}">+</button>
                             </div>
                         </div>
                         <div>
                             <label class="block text-[10px] uppercase font-bold text-zinc-400 mb-1">Observações</label>
-                            <input type="text" id="atv-card-notes-${idx}" oninput="onAtvCardFieldChange(${idx}, false)" value="${notesValueToUse.replace(/"/g, '&quot;')}" placeholder="Ex: boa cadência" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-800 focus:bg-white transition">
+                            <input type="text" id="atv-card-notes-${idx}" autocomplete="off" oninput="onAtvCardFieldChange(${idx}, false)" value="${notesValueToUse.replace(/"/g, '&quot;')}" placeholder="Ex: boa cadência" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-800 focus:bg-white transition">
                         </div>
                     </div>
                 </div>
@@ -3763,7 +3760,7 @@ function renderAtvFisicaInteractiveView() {
     // Card de Cadastro de Exercício associado ao Grupo Muscular (Principal ou Substituto/Variação)
     const customExerciseCardHTML = `
         <div class="w-[315px] sm:w-[350px] shrink-0 snap-center bg-zinc-50/90 border-2 border-dashed border-zinc-300 rounded-3xl p-5 flex flex-col justify-between space-y-3">
-            <form onsubmit="submitCustomAtvLog(event)" class="space-y-2.5">
+            <form autocomplete="off" onsubmit="submitCustomAtvLog(event)" class="space-y-2.5">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-zinc-100 border border-zinc-200 flex items-center justify-center text-lg shrink-0">
                         ➕
@@ -3811,7 +3808,7 @@ function renderAtvFisicaInteractiveView() {
                         </div>
                         <div>
                             <label class="block text-[9px] uppercase font-bold text-zinc-500 mb-0.5">Carga (kg)</label>
-                            <input type="text" id="atv-custom-load" inputmode="decimal" oninput="handleWeightInputMask(this); onAtvCustomFieldChange(false)" value="${(ci.load || '').replace(/"/g, '&quot;')}" placeholder="Ex: 20" class="w-full bg-white border border-zinc-200 rounded-xl px-1.5 py-1.5 text-xs font-mono text-center font-bold text-rose-600">
+                            <input type="text" id="atv-custom-load" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this); onAtvCustomFieldChange(false)" value="${(ci.load || '').replace(/"/g, '&quot;')}" placeholder="Ex: 20" class="w-full bg-white border border-zinc-200 rounded-xl px-1.5 py-1.5 text-xs font-mono text-center font-bold text-rose-600">
                         </div>
                     </div>
 
@@ -3825,7 +3822,7 @@ function renderAtvFisicaInteractiveView() {
                             <div class="grid grid-cols-3 gap-1.5">
                                 <div>
                                     <label class="block text-[8px] uppercase font-bold text-zinc-500">Seu Peso (kg)</label>
-                                    <input type="text" id="atv-custom-bw-kg" inputmode="decimal" oninput="handleWeightInputMask(this); updateAtvCustomBodyweightCalc()" value="${curBwVal.replace(/"/g, '&quot;')}" placeholder="75,00" class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-1.5 py-1 text-[11px] font-mono text-center font-bold">
+                                    <input type="text" id="atv-custom-bw-kg" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this); updateAtvCustomBodyweightCalc()" value="${curBwVal.replace(/"/g, '&quot;')}" placeholder="75,00" class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-1.5 py-1 text-[11px] font-mono text-center font-bold">
                                 </div>
                                 <div>
                                     <label class="block text-[8px] uppercase font-bold text-zinc-500">% Biomec.</label>
@@ -3839,7 +3836,7 @@ function renderAtvFisicaInteractiveView() {
                                 </div>
                                 <div>
                                     <label class="block text-[8px] uppercase font-bold text-zinc-500">Extra (kg)</label>
-                                    <input type="text" id="atv-custom-bw-extra" inputmode="decimal" oninput="handleWeightInputMask(this); updateAtvCustomBodyweightCalc()" value="${curBwExtra.replace(/"/g, '&quot;')}" placeholder="Ex: 20" class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-1.5 py-1 text-[11px] font-mono text-center font-semibold">
+                                    <input type="text" id="atv-custom-bw-extra" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this); updateAtvCustomBodyweightCalc()" value="${curBwExtra.replace(/"/g, '&quot;')}" placeholder="Ex: 20" class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-1.5 py-1 text-[11px] font-mono text-center font-semibold">
                                 </div>
                             </div>
                         </div>

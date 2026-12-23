@@ -1,3 +1,16 @@
+/* Evita flash do Dashboard ao recarregar (Ctrl+R) em outra aba */
+html[data-init-route]:not([data-init-route="dashboard"]) #view-dashboard {
+    display: none !important;
+}
+html[data-init-route="atv_fisica"] #view-atv_fisica,
+html[data-init-route="sono"] #view-sono,
+html[data-init-route="timer"] #view-timer,
+html[data-init-route="metrics"] #view-metrics,
+html[data-init-route="calendar"] #view-calendar,
+html[data-init-route="sobre"] #view-sobre {
+    display: block !important;
+}
+
 /* Transição e Estado da Sidebar Expandível */
 html.hq-no-sidebar-transition #desktop-sidebar,
 html.hq-no-sidebar-transition #desktop-sidebar * {

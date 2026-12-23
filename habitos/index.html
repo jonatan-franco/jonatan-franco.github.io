@@ -20,9 +20,24 @@
         (function() {
             var root = document.documentElement;
             root.classList.add('hq-no-sidebar-transition');
+            var validRoutes = ['dashboard', 'atv_fisica', 'sono', 'timer', 'metrics', 'calendar', 'sobre'];
+            var h = (window.location.hash || '#dashboard').replace('#', '').trim();
+            var initRoute = validRoutes.indexOf(h) !== -1 ? h : 'dashboard';
+            root.setAttribute('data-init-route', initRoute);
             try {
                 if (window.localStorage && window.localStorage.getItem('hq_sidebar_collapsed_v1') === '1') {
                     root.classList.add('hq-sidebar-init-collapsed');
+                }
+                var rawSettings = window.localStorage && window.localStorage.getItem('hq_site_settings_v1');
+                if (rawSettings) {
+                    var s = JSON.parse(rawSettings);
+                    if (s && s.theme) {
+                        var eff = s.theme === 'auto'
+                            ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                            : s.theme;
+                        root.setAttribute('data-theme', eff);
+                    }
+                    if (s && s.accentColor) root.setAttribute('data-accent', s.accentColor);
                 }
             } catch (e) {}
         })();
@@ -110,7 +125,7 @@
                     <button type="button" onclick="openCloudModal()" id="cloud-status-pill" class="px-2.5 py-0.5 text-[10px] font-mono bg-zinc-200/80 hover:bg-zinc-300 text-zinc-700 rounded-full transition">☁️ Sync</button>
                     <button type="button" onclick="openSiteSettingsModal()" class="px-2.5 py-0.5 text-[10px] font-mono bg-zinc-200/80 hover:bg-zinc-300 text-zinc-700 rounded-full transition">⚙️ Configurações</button>
                 </div>
-                <h1 id="view-title" class="text-xl md:text-2xl lg:text-3xl font-bold text-zinc-900 mt-1.5 tracking-tight">Bom dia!</h1>
+                <h1 id="view-title" class="text-xl md:text-2xl lg:text-3xl font-bold text-zinc-900 mt-1.5 tracking-tight">&nbsp;</h1>
                 <p id="week-range-badge" class="text-sm text-zinc-500 mt-0.5 font-mono"></p>
             </div>
             <div class="flex items-center gap-2.5">
@@ -119,6 +134,45 @@
                 </button>
             </div>
         </header>
+        <script>
+            (function() {
+                var r = document.documentElement.getAttribute('data-init-route') || 'dashboard';
+                var meta = {
+                    dashboard:  { eyebrow: 'DASHBOARD' },
+                    atv_fisica: { eyebrow: 'GRUPO', title: 'Atividade Física' },
+                    sono:       { eyebrow: 'GRUPO', title: 'Gestão do Sono' },
+                    timer:      { eyebrow: 'TIMER', title: 'Timer' },
+                    metrics:    { eyebrow: 'ANÁLISE', title: 'Métricas' },
+                    calendar:   { eyebrow: 'AGENDA', title: 'Calendário Semanal' },
+                    sobre:      { eyebrow: 'GUIA & TUTORIAL', title: 'Sobre o HaQt' }
+                };
+                var c = meta[r] || meta.dashboard;
+                var eb = document.getElementById('header-eyebrow');
+                var vt = document.getElementById('view-title');
+                if (eb) eb.textContent = c.eyebrow;
+                if (vt) {
+                    if (r === 'dashboard') {
+                        var now = new Date();
+                        var hr = now.getHours();
+                        var sal = (hr >= 5 && hr < 12) ? 'Bom dia' : (hr >= 12 && hr < 18 ? 'Boa tarde' : 'Boa noite');
+                        var dow = now.getDay();
+                        var phase = (dow >= 0 && dow <= 3) ? 'iniciar' : 'finalizar';
+                        var name = '';
+                        var ready = 'Pronto';
+                        try {
+                            var p = JSON.parse(window.localStorage.getItem('hq_profile_v1') || 'null');
+                            if (p && p.name && p.name !== 'HaQt') name = p.name;
+                            if (p && p.gender === 'fem') ready = 'Pronta';
+                        } catch (e) {}
+                        vt.textContent = name
+                            ? (sal + ', ' + name + '! ' + ready + ' para ' + phase + ' a semana?')
+                            : (sal + '! ' + ready + ' para ' + phase + ' a semana?');
+                    } else {
+                        vt.textContent = c.title || '';
+                    }
+                }
+            })();
+        </script>
 
         <!-- DASHBOARD (SOMENTE LEITURA — MÉTRICAS DA SEMANA) -->
         <section id="view-dashboard" class="space-y-6">
@@ -469,7 +523,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                             <div class="flex items-center gap-2 bg-zinc-950 border border-zinc-800 rounded-2xl px-3 py-2">
                                 <span class="text-[11px] font-mono text-zinc-400 shrink-0">Velocidade (km/h):</span>
-                                <input type="text" id="sw-speed-kmh" inputmode="decimal" oninput="if(window.handleWeightInputMask) handleWeightInputMask(this)" placeholder="Ex: 9,50" class="w-full bg-transparent text-right font-mono font-bold text-sm text-indigo-300 focus:outline-none">
+                                <input type="text" id="sw-speed-kmh" inputmode="numeric" autocomplete="off" oninput="if(window.handleWeightInputMask) handleWeightInputMask(this)" placeholder="Ex: 9,50" class="w-full bg-transparent text-right font-mono font-bold text-sm text-indigo-300 focus:outline-none">
                             </div>
                             <button type="button" onclick="finishAndLogStopwatchAtv()" class="py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-md flex items-center justify-center gap-1.5">
                                 <span>✓ Salvar em Atividade Física</span>
@@ -1730,7 +1784,7 @@
                 <div id="atv-edit-strength-params" class="space-y-2.5 pt-1">
                     <div>
                         <label id="atv-edit-weight-label" class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Carga (kg)</label>
-                        <input type="text" id="atv-edit-weight" inputmode="decimal" oninput="handleWeightInputMask(this)" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center" placeholder="0,00">
+                        <input type="text" id="atv-edit-weight" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this)" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center" placeholder="0,00">
                     </div>
 
                     <div id="atv-edit-strength-group" class="grid grid-cols-3 gap-1.5">
@@ -1756,7 +1810,7 @@
                     <div id="atv-edit-cardio-simple-fields" class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Velocidade (km/h)</label>
-                            <input type="text" id="atv-edit-cardio-speed" inputmode="decimal" oninput="handleWeightInputMask(this); onEditAtvCardioInputChange()" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center" placeholder="Ex: 9,50">
+                            <input type="text" id="atv-edit-cardio-speed" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this); onEditAtvCardioInputChange()" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center" placeholder="Ex: 9,50">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Duração / Intervalo (min)</label>
@@ -1769,11 +1823,11 @@
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-[10px] font-bold uppercase text-emerald-800 mb-1">🏃 Vel. Corrida (km/h)</label>
-                                <input type="text" id="atv-edit-mixed-speed" inputmode="decimal" oninput="handleWeightInputMask(this); onEditAtvCardioInputChange()" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center" placeholder="Ex: 10,50">
+                                <input type="text" id="atv-edit-mixed-speed" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this); onEditAtvCardioInputChange()" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center" placeholder="Ex: 10,50">
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold uppercase text-emerald-800 mb-1">🚶 Vel. Caminhada (km/h)</label>
-                                <input type="text" id="atv-edit-mixed-walk-speed" inputmode="decimal" oninput="handleWeightInputMask(this); onEditAtvCardioInputChange()" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-indigo-600 text-center" placeholder="Ex: 5,50">
+                                <input type="text" id="atv-edit-mixed-walk-speed" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this); onEditAtvCardioInputChange()" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-indigo-600 text-center" placeholder="Ex: 5,50">
                             </div>
                         </div>
                         <div>
@@ -2089,7 +2143,7 @@
                         <div class="grid grid-cols-3 gap-2">
                             <div>
                                 <label class="block text-[9px] font-bold uppercase text-zinc-600 mb-0.5">Peso Corporal (kg)</label>
-                                <input type="text" id="atv-card-cfg-bw-kg" inputmode="decimal" oninput="handleWeightInputMask(this); updateAtvCardCfgBwCalc()" placeholder="75,00" class="w-full bg-white border border-zinc-200 rounded-xl px-2 py-1.5 text-xs font-mono text-center font-bold text-zinc-900">
+                                <input type="text" id="atv-card-cfg-bw-kg" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this); updateAtvCardCfgBwCalc()" placeholder="75,00" class="w-full bg-white border border-zinc-200 rounded-xl px-2 py-1.5 text-xs font-mono text-center font-bold text-zinc-900">
                             </div>
                             <div>
                                 <label class="block text-[9px] font-bold uppercase text-zinc-600 mb-0.5">Fator Biomec.</label>
@@ -2103,7 +2157,7 @@
                             </div>
                             <div>
                                 <label class="block text-[9px] font-bold uppercase text-zinc-600 mb-0.5">Halter/Extra (kg)</label>
-                                <input type="text" id="atv-card-cfg-bw-extra" inputmode="decimal" oninput="handleWeightInputMask(this); updateAtvCardCfgBwCalc()" placeholder="0,00" class="w-full bg-white border border-zinc-200 rounded-xl px-2 py-1.5 text-xs font-mono text-center font-semibold text-zinc-900">
+                                <input type="text" id="atv-card-cfg-bw-extra" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this); updateAtvCardCfgBwCalc()" placeholder="0,00" class="w-full bg-white border border-zinc-200 rounded-xl px-2 py-1.5 text-xs font-mono text-center font-semibold text-zinc-900">
                             </div>
                         </div>
                         <p id="atv-card-cfg-bw-preview" class="text-[10px] font-mono text-rose-700 font-semibold text-center">Carga Efetiva Calculada: — kg</p>
@@ -2111,7 +2165,7 @@
 
                     <div>
                         <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Carga de Referência / Atual (kg)</label>
-                        <input type="text" id="atv-card-cfg-load" inputmode="decimal" oninput="handleWeightInputMask(this)" placeholder="0,00" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center">
+                        <input type="text" id="atv-card-cfg-load" inputmode="numeric" autocomplete="off" oninput="handleWeightInputMask(this)" placeholder="0,00" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-600 text-center">
                     </div>
                 </div>
 
